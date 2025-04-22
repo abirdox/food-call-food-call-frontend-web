@@ -1,6 +1,63 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
+import { create } from 'zustand';
+
+interface CartItem {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  restaurant_name: string;
+}
+
+interface CartStore {
+  items: CartItem[];
+  addItem: (item: CartItem) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
+  clearCart: () => void;
+  total: number;
+}
+
+export const useCart = create<CartStore>((set) => ({
+  items: [],
+  total: 0,
+  addItem: (item) =>
+    set((state) => {
+      const existingItem = state.items.find((i) => i.id === item.id);
+      if (existingItem) {
+        return {
+          items: state.items.map((i) =>
+            i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+          ),
+          total: state.total + item.price,
+        };
+      }
+      return {
+        items: [...state.items, { ...item, quantity: 1 }],
+        total: state.total + item.price,
+      };
+    }),
+  removeItem: (id) =>
+    set((state) => ({
+      items: state.items.filter((i) => i.id !== id),
+      total: state.total - state.items.find((i) => i.id === id)!.price * state.items.find((i) => i.id === id)!.quantity,
+    })),
+  updateQuantity: (id, quantity) =>
+    set((state) => {
+      const item = state.items.find((i) => i.id === id)!;
+      const oldTotal = item.price * item.quantity;
+      const newTotal = item.price * quantity;
+      return {
+        items: state.items.map((i) =>
+          i.id === id ? { ...i, quantity } : i
+        ),
+        total: state.total - oldTotal + newTotal,
+      };
+    }),
+  clearCart: () => set({ items: [], total: 0 }),
+}));
 
 export interface OrderStatus {
   id: string;
@@ -52,6 +109,13 @@ export interface OrderWithTracking extends Order {
   };
 }
 
+export interface CustomerDetails {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+}
+
 export function useOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersByStatus, setOrdersByStatus] = useState<Record<string, Order[]>>({});
@@ -73,6 +137,78 @@ export function useOrders() {
     } catch (err: any) {
       console.error('Error fetching order statuses:', err);
       toast.error('Failed to load order statuses');
+      throw err;
+    }
+  }
+
+  async function createOrder(customerDetails: CustomerDetails, cartItems: CartItem[]) {
+    try {
+      // Create order
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert([{
+          customer_name: customerDetails.name,
+          customer_email: customerDetails.email,
+          customer_phone: customerDetails.phone,
+          customer_address: customerDetails.address,
+          total_amount: cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+        }])
+        .select()
+        .single();
+
+      if (orderError) throw orderError;
+
+      // Create order items
+      const orderItems = cartItems.map(item => ({
+        order_id: orderData.id,
+        food_item_id: item.id,
+        quantity: item.quantity,
+        price: item.price
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItems);
+
+      if (itemsError) throw itemsError;
+
+      // Create initial payment record
+      const { error: paymentError } = await supabase
+        .from('payments')
+        .insert([{
+          order_id: orderData.id,
+          amount: orderData.total_amount,
+          is_received: false,
+          payment_method: 'Cash on Delivery'
+        }]);
+
+      if (paymentError) throw paymentError;
+
+      // Get initial status (New)
+      const { data: statusData, error: statusError } = await supabase
+        .from('order_statuses')
+        .select('id')
+        .eq('name', 'New')
+        .single();
+
+      if (statusError) throw statusError;
+
+      // Create initial tracking record
+      const { error: trackingError } = await supabase
+        .from('order_tracking')
+        .insert([{
+          order_id: orderData.id,
+          status_id: statusData.id,
+          notes: 'Order placed online'
+        }]);
+
+      if (trackingError) throw trackingError;
+
+      toast.success('Order placed successfully!');
+      return orderData;
+    } catch (err: any) {
+      console.error('Error creating order:', err);
+      toast.error('Failed to create order');
       throw err;
     }
   }
@@ -351,6 +487,7 @@ export function useOrders() {
     error,
     refetch: fetchOrders,
     getOrder,
+    createOrder,
     updateOrderStatus,
     updatePaymentStatus
   };

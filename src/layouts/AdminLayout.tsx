@@ -36,7 +36,7 @@ const AdminLayout: React.FC = () => {
         <div className="px-4 py-3 flex items-center justify-between">
           <Link to="/admin" className="flex items-center">
             <Utensils className="h-7 w-7 text-orange-500" />
-            <span className="ml-2 text-lg font-bold text-gray-900">FoodExpress Admin</span>
+            <span className="ml-2 text-lg font-bold text-gray-900">FoodCall Admin</span>
           </Link>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -58,8 +58,10 @@ const AdminLayout: React.FC = () => {
         md:block md:w-64 bg-white border-r border-gray-200 md:flex-shrink-0 md:sticky md:top-0 md:h-screen
       `}>
         <div className="p-4 border-b border-gray-200 hidden md:flex items-center">
-          <Utensils className="h-8 w-8 text-orange-500" />
-          <span className="ml-2 text-xl font-bold text-gray-900">FoodExpress</span>
+          <Link to="/" className="flex items-center">
+            <Utensils className="h-8 w-8 text-orange-500" />
+            <span className="ml-2 text-xl font-bold text-gray-900">FoodCall</span>
+          </Link>
         </div>
         
         <nav className="p-4 space-y-1">

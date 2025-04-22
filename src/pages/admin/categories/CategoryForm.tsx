@@ -38,7 +38,8 @@ const CategoryForm: React.FC = () => {
     };
     
     loadCategory();
-  }, [id, isEditing, getCategory]);
+  }, [id, isEditing]);
+// }, [id, isEditing, getCategory]);
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

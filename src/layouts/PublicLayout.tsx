@@ -17,7 +17,7 @@ const PublicLayout: React.FC = () => {
             <div className="flex items-center">
               <Link to="/" className="flex items-center">
                 <Utensils className="h-8 w-8 text-orange-500" />
-                <span className="ml-2 text-xl font-bold text-gray-900">FoodExpress</span>
+                <span className="ml-2 text-xl font-bold text-gray-900">FoodCall</span>
               </Link>
             </div>
             
@@ -99,10 +99,10 @@ const PublicLayout: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 py-6 md:flex md:items-center md:justify-between">
           <div className="flex items-center">
             <Utensils className="h-6 w-6 text-orange-500" />
-            <span className="ml-2 text-gray-900 font-medium">FoodExpress</span>
+            <span className="ml-2 text-gray-900 font-medium">FoodCall</span>
           </div>
           <div className="mt-4 md:mt-0">
-            <p className="text-gray-500 text-sm">© 2025 FoodExpress. All rights reserved.</p>
+            <p className="text-gray-500 text-sm">© 2025 FoodCall. All rights reserved.</p>
           </div>
         </div>
       </footer>

@@ -48,7 +48,8 @@ const RestaurantForm: React.FC = () => {
     };
     
     loadRestaurant();
-  }, [id, isEditing, getRestaurant]);
+  }, [id, isEditing]);
+// }, [id, isEditing, getRestaurant]);
   
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { Clock, AlertCircle, Users, Phone, DollarSign, Check, X } from 'lucide-react';
 import { useOrders } from '../../../hooks/useOrders';
 import { formatDistanceToNow } from 'date-fns';
