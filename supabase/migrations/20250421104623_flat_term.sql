@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS food_items (
   name TEXT NOT NULL,
   description TEXT,
   price DECIMAL NOT NULL,
+  discount DECIMAL DEFAULT 0 NULL,
   image_url TEXT,
   restaurant_id UUID NOT NULL REFERENCES restaurants(id),
   category_id UUID NOT NULL REFERENCES categories(id),

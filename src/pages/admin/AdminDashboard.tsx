@@ -20,6 +20,7 @@ const AdminDashboard: React.FC = () => {
   const [restaurantCount, setRestaurantCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
   const [pendingPayments, setPendingPayments] = useState(0);
+  const [receivedPayments, setReceivedPayments] = useState(0);
   const [loading, setLoading] = useState(true);
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
   
@@ -55,13 +56,20 @@ const AdminDashboard: React.FC = () => {
           .from('payments')
           .select('*', { count: 'exact', head: true })
           .eq('is_received', false);
+
+        // Get pending payments count
+        const { count: paymentsReceivedCount, error: paymentReceivedError } = await supabase
+        .from('payments')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_received', true);
           
-        if (paymentError) throw paymentError;
+        if (paymentReceivedError) throw paymentReceivedError;
         
         setFoodCount(foodItemsCount || 0);
         setRestaurantCount(restaurantsCount || 0);
         setCategoryCount(categoriesCount || 0);
         setPendingPayments(paymentsCount || 0);
+        setReceivedPayments(paymentsReceivedCount || 0);
       } catch (error) {
         console.error('Error fetching counts:', error);
       } finally {
@@ -87,7 +95,7 @@ const AdminDashboard: React.FC = () => {
           .limit(5);
           
         if (error) throw error;
-        
+
         // Process the data to get the most recent status for each order
         const processedOrders = data.map(order => {
           // Sort tracking by timestamp, most recent first
@@ -115,10 +123,23 @@ const AdminDashboard: React.FC = () => {
   }, []);
   
   // Calculate stats from orders
-  const totalSales = orders ? orders.reduce((sum, order) => sum + order.total_amount, 0) : 0;
+  // const totalSales = orders ? orders.reduce((sum, order) => sum + order.total_amount, 0) : 0;
+  const totalSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received? order.total_amount : 0), 0) : 0;
   const newOrdersCount = orders ? orders.filter(order => 
-    order.status?.name === 'New' || order.status?.name === 'Order Received'
+    order.status?.name === 'New'
   ).length : 0;
+  const receivedOrdersCount = orders ? orders.filter(order => 
+    order.status?.name === 'Order Received'
+  ).length : 0;
+  const deliveredOrdersCount = orders ? orders.filter(order => 
+    order.status?.name === 'Delivered'
+  ).length : 0;
+  const cancelledOrdersCount = orders ? orders.filter(order => 
+    order.status?.name === 'Cancelled'
+  ).length : 0;
+  // const newOrdersCount = ordersByStatus ? Object.entries(ordersByStatus).filter(([key, value]) => {
+  //   if (key == statuses.find(status => status.name = "New")?.id) return value
+  // }).length : 0;
   
   const stats = [
     { 
@@ -150,8 +171,36 @@ const AdminDashboard: React.FC = () => {
       color: 'bg-blue-50 text-blue-700'
     },
     { 
+      name: 'Received Orders', 
+      value: receivedOrdersCount, 
+      icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
+      href: '/admin/orders',
+      color: 'bg-blue-50 text-blue-700'
+    },
+    { 
+      name: 'Delivered Orders', 
+      value: deliveredOrdersCount, 
+      icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
+      href: '/admin/orders',
+      color: 'bg-blue-50 text-blue-700'
+    },
+    { 
+      name: 'Cancelled Orders', 
+      value: cancelledOrdersCount, 
+      icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
+      href: '/admin/orders',
+      color: 'bg-blue-50 text-blue-700'
+    },
+    { 
       name: 'Pending Payments', 
       value: pendingPayments, 
+      icon: <CreditCard className="h-6 w-6 text-yellow-600" />,
+      href: '/admin/orders',
+      color: 'bg-yellow-50 text-yellow-700'
+    },
+    { 
+      name: 'Received Payments', 
+      value: receivedPayments, 
       icon: <CreditCard className="h-6 w-6 text-yellow-600" />,
       href: '/admin/orders',
       color: 'bg-yellow-50 text-yellow-700'
