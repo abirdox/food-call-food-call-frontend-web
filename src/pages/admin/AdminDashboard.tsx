@@ -124,7 +124,8 @@ const AdminDashboard: React.FC = () => {
   
   // Calculate stats from orders
   // const totalSales = orders ? orders.reduce((sum, order) => sum + order.total_amount, 0) : 0;
-  const totalSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received? order.total_amount : 0), 0) : 0;
+  const totalSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received ? order.total_amount : 0), 0) : 0;
+  const totalCancelledSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received && order.status?.name === 'Cancelled'? order.total_amount : 0), 0) : 0;
   const newOrdersCount = orders ? orders.filter(order => 
     order.status?.name === 'New'
   ).length : 0;
@@ -206,8 +207,22 @@ const AdminDashboard: React.FC = () => {
       color: 'bg-yellow-50 text-yellow-700'
     },
     { 
+      name: 'Cancelled Sales', 
+      value: totalCancelledSales, 
+      icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
+      href: '/admin/orders',
+      color: 'bg-yellow-50 text-yellow-700'
+    },
+    { 
       name: 'Total Sales', 
       value: `$${totalSales.toFixed(2)}`, 
+      icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
+      href: '/admin/orders',
+      color: 'bg-purple-50 text-purple-700'
+    },
+    { 
+      name: 'Net Sales', 
+      value: `$${(totalSales-totalCancelledSales).toFixed(2)}`, 
       icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
       href: '/admin/orders',
       color: 'bg-purple-50 text-purple-700'
