@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, ChevronDown, ShoppingCart, Plus, Minus, X } from 'lucide-react';
+import { Search, Filter, ChevronDown, ShoppingCart, Plus, Minus, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useFoodItems, FoodItem } from '../../hooks/useFoodItems';
 import { useRestaurants } from '../../hooks/useRestaurants';
 import { useCategories } from '../../hooks/useCategories';
@@ -7,12 +7,11 @@ import { useCart, useOrders, CustomerDetails } from '../../hooks/useOrders';
 import toast from 'react-hot-toast';
 
 const HomePage: React.FC = () => {
-  const { foodItems, loading } = useFoodItems();
+  const { foodItems, loading, pagination, refetch } = useFoodItems();
   const { restaurants } = useRestaurants();
   const { categories } = useCategories();
   const { createOrder } = useOrders();
   
-  const [filteredItems, setFilteredItems] = useState<FoodItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRestaurant, setSelectedRestaurant] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -31,50 +30,16 @@ const HomePage: React.FC = () => {
   
   // Cart state from Zustand
   const { items: cartItems, addItem, removeItem, updateQuantity, clearCart, total } = useCart();
-  
-  // Filter and sort food items whenever dependencies change
+
+  // Effect to handle filter changes
   useEffect(() => {
-    if (!foodItems) return;
-    
-    let filtered = [...foodItems];
-    
-    // Apply search filter
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(item => 
-        item.name.toLowerCase().includes(query) || 
-        (item.description?.toLowerCase().includes(query))
-      );
-    }
-    
-    // Apply restaurant filter
-    if (selectedRestaurant) {
-      filtered = filtered.filter(item => item.restaurant_id === selectedRestaurant);
-    }
-    
-    // Apply category filter
-    if (selectedCategory) {
-      filtered = filtered.filter(item => item.category_id === selectedCategory);
-    }
-    
-    // Apply sorting
-    switch (sortOption) {
-      case 'name-asc':
-        filtered.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      case 'name-desc':
-        filtered.sort((a, b) => b.name.localeCompare(a.name));
-        break;
-      case 'price-asc':
-        filtered.sort((a, b) => a.price - b.price);
-        break;
-      case 'price-desc':
-        filtered.sort((a, b) => b.price - a.price);
-        break;
-    }
-    
-    setFilteredItems(filtered);
-  }, [foodItems, searchQuery, selectedRestaurant, selectedCategory, sortOption]);
+    refetch(1, pagination.pageSize, {
+      search: searchQuery,
+      restaurantId: selectedRestaurant,
+      categoryId: selectedCategory,
+      sortBy: sortOption
+    });
+  }, [searchQuery, selectedRestaurant, selectedCategory, sortOption]);
   
   const handleAddToCart = (item: FoodItem) => {
     addItem({
@@ -110,6 +75,15 @@ const HomePage: React.FC = () => {
       console.error('Error placing order:', error);
     }
   };
+
+  const handlePageChange = (page: number) => {
+    refetch(page, pagination.pageSize, {
+      search: searchQuery,
+      restaurantId: selectedRestaurant,
+      categoryId: selectedCategory,
+      sortBy: sortOption
+    });
+  };
   
   if (loading) {
     return (
@@ -118,6 +92,11 @@ const HomePage: React.FC = () => {
       </div>
     );
   }
+
+  // Calculate pagination values
+  const totalPages = Math.ceil(pagination.total / pagination.pageSize);
+  const showingFrom = ((pagination.currentPage - 1) * pagination.pageSize) + 1;
+  const showingTo = Math.min(pagination.currentPage * pagination.pageSize, pagination.total);
   
   return (
     <div className="max-w-7xl mx-auto relative">
@@ -293,7 +272,6 @@ const HomePage: React.FC = () => {
                             type="tel"
                             id="phone"
                             required
-                
                             className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm"
                             value={customerDetails.phone}
                             onChange={(e) => setCustomerDetails({ ...customerDetails, phone: e.target.value })}
@@ -481,52 +459,136 @@ const HomePage: React.FC = () => {
       </div>
       
       {/* Food items grid */}
-      {filteredItems.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {filteredItems.map(item => (
-            <div key={item.id} className="bg-white rounded-xl shadow-md overflow-hidden transform transition duration-300 hover:scale-105 hover:shadow-lg">
-              {item.image_url && (
-                <div className="h-48 w-full overflow-hidden">
-                  <img 
-                    src={item.image_url} 
-                    alt={item.name} 
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-                  />
-                </div>
-              )}
-              
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                    ${item.price.toFixed(2)}
-                  </span>
-                </div>
-                
-                {item.description && (
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">{item.description}</p>
+      {foodItems.length > 0 ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {foodItems.map(item => (
+              <div key={item.id} className="bg-white rounded-xl shadow-md overflow-hidden transform transition duration-300 hover:scale-105 hover:shadow-lg">
+                {item.image_url && (
+                  <div className="h-48 w-full overflow-hidden">
+                    <img 
+                      src={item.image_url} 
+                      alt={item.name} 
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                    />
+                  </div>
                 )}
                 
-                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                  <span className="text-sm text-gray-500">
-                    {item.restaurant?.name}
-                  </span>
-                  <span className="text-xs px-2 py-1 bg-gray-100 rounded-full text-gray-600">
-                    {item.category?.name}
-                  </span>
+                <div className="p-6">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                      ${item.price.toFixed(2)}
+                    </span>
+                  </div>
+                  
+                  {item.description && (
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{item.description}</p>
+                  )}
+                  
+                  <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                    <span className="text-sm text-gray-500">
+                      {item.restaurant?.name}
+                    </span>
+                    <span className="text-xs px-2 py-1 bg-gray-100 rounded-full text-gray-600">
+                      {item.category?.name}
+                    </span>
+                  </div>
+                  
+                  <button
+                    onClick={() => handleAddToCart(item)}
+                    className="mt-4 w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                  >
+                    <ShoppingCart className="h-4 w-4 mr-2" />
+                    Add to Cart
+                  </button>
                 </div>
-                
+              </div>
+            ))}
+          </div>
+
+          {/* Pagination */}
+          <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6 rounded-lg shadow mb-12">
+            <div className="flex-1 flex justify-between sm:hidden">
+              <button
+                onClick={() => handlePageChange(pagination.currentPage - 1)}
+                disabled={pagination.currentPage === 1}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => handlePageChange(pagination.currentPage + 1)}
+                disabled={pagination.currentPage === totalPages}
+                className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+            <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-gray-700">
+                  Showing <span className="font-medium">{showingFrom}</span> to{' '}
+                  <span className="font-medium">{showingTo}</span> of{' '}
+                  <span className="font-medium">{pagination.total}</span> results
+                </p>
+              </div>
+              <div>
+                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
                 <button
-                  onClick={() => handleAddToCart(item)}
-                  className="mt-4 w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
-                >
-                  <ShoppingCart className="h-4 w-4 mr-2" />
-                  Add to Cart
-                </button>
+                    onClick={() => handlePageChange(1)}
+                    disabled={pagination.currentPage === 1}
+                    className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">Previous</span>
+                    <ChevronsLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    onClick={() => handlePageChange(pagination.currentPage - 1)}
+                    disabled={pagination.currentPage === 1}
+                    className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">Previous</span>
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  
+                  {/* Page numbers */}
+                  {[...Array(totalPages)].map((_, i) => {
+                    if (pagination.currentPage-4 < i && i < pagination.currentPage+2) return (
+                    <button
+                      key={i + 1}
+                      onClick={() => handlePageChange(i + 1)}
+                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                        pagination.currentPage === i + 1
+                          ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                          : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                      }`}
+                    >
+                      {i + 1}
+                    </button>
+                  )})}
+                  
+                  <button
+                    onClick={() => handlePageChange(pagination.currentPage + 1)}
+                    disabled={pagination.currentPage === totalPages}
+                    className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">Next</span>
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  <button
+                    onClick={() => handlePageChange(totalPages)}
+                    disabled={pagination.currentPage === totalPages}
+                    className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  >
+                    <span className="sr-only">Next</span>
+                    <ChevronsRight className="h-5 w-5" />
+                  </button>
+                </nav>
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        </>
       ) : (
         <div className="bg-white rounded-lg shadow p-8 text-center mb-12">
           <p className="text-lg text-gray-600">No food items found matching your criteria.</p>

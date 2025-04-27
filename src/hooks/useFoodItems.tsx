@@ -22,28 +22,98 @@ export interface FoodItem {
   };
 }
 
+export interface PaginationInfo {
+  currentPage: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface FilterOptions {
+  search?: string;
+  restaurantId?: string;
+  categoryId?: string;
+  sortBy?: string;
+}
+
 export function useFoodItems() {
   const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState<PaginationInfo>({
+    currentPage: 1,
+    pageSize: 9,
+    total: 0
+  });
 
-  async function fetchFoodItems() {
+  async function fetchFoodItems(page = 1, pageSize = 9, filters?: FilterOptions) {
     setLoading(true);
     setError(null);
     
     try {
-      const { data, error } = await supabase
+      // Start building the query
+      let query = supabase
         .from('food_items')
         .select(`
           *,
           restaurant:restaurants(id, name),
           category:categories(id, name)
-        `)
-        .order('name');
+        `, { count: 'exact' });
+
+      // Apply filters
+      if (filters) {
+        if (filters.search) {
+          query = query.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+        }
         
+        if (filters.restaurantId) {
+          query = query.eq('restaurant_id', filters.restaurantId);
+        }
+        
+        if (filters.categoryId) {
+          query = query.eq('category_id', filters.categoryId);
+        }
+      }
+
+      // Get total count with filters
+      const { count, error: countError } = await query;
+      if (countError) throw countError;
+
+      // Apply sorting
+      if (filters?.sortBy) {
+        switch (filters.sortBy) {
+          case 'name-asc':
+            query = query.order('name', { ascending: true });
+            break;
+          case 'name-desc':
+            query = query.order('name', { ascending: false });
+            break;
+          case 'price-asc':
+            query = query.order('price', { ascending: true });
+            break;
+          case 'price-desc':
+            query = query.order('price', { ascending: false });
+            break;
+          default:
+            query = query.order('name', { ascending: true });
+        }
+      } else {
+        query = query.order('name', { ascending: true });
+      }
+      
+      // Calculate range
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
+      
+      // Get paginated data
+      const { data, error } = await query.range(from, to);
       if (error) throw error;
       
       setFoodItems(data as FoodItem[]);
+      setPagination({
+        currentPage: page,
+        pageSize,
+        total: count || 0
+      });
     } catch (err: any) {
       console.error('Error fetching food items:', err);
       setError(err.message);
@@ -162,6 +232,7 @@ export function useFoodItems() {
     foodItems,
     loading,
     error,
+    pagination,
     refetch: fetchFoodItems,
     getFoodItem,
     createFoodItem,
