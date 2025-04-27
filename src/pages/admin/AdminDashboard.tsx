@@ -15,7 +15,7 @@ import { supabase } from '../../lib/supabase';
 import { useOrders } from '../../hooks/useOrders';
 
 const AdminDashboard: React.FC = () => {
-  const { orders, loading: ordersLoading, statuses } = useOrders();
+  const { orders, loading: ordersLoading } = useOrders();
   const [foodCount, setFoodCount] = useState(0);
   const [restaurantCount, setRestaurantCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
@@ -56,6 +56,8 @@ const AdminDashboard: React.FC = () => {
           .from('payments')
           .select('*', { count: 'exact', head: true })
           .eq('is_received', false);
+
+        if (paymentError) throw paymentError;
 
         // Get pending payments count
         const { count: paymentsReceivedCount, error: paymentReceivedError } = await supabase
