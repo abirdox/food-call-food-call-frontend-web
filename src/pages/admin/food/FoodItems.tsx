@@ -306,7 +306,7 @@ const FoodItems: React.FC = () => {
                         <div>
                           <div className="flex items-center justify-between">
                             <p className="text-sm text-gray-900">
-                              ${item.price.toFixed(2)}
+                              ৳{item.price.toFixed(2)}
                             </p>
                             <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
                               {item.category?.name}

@@ -178,7 +178,7 @@ const HomePage: React.FC = () => {
                               <div className="flex-1 ml-4">
                                 <div className="flex justify-between text-base font-medium text-gray-900">
                                   <h3>{item.name}</h3>
-                                  <p className="ml-4">${(item.price * item.quantity).toFixed(2)}</p>
+                                  <p className="ml-4">৳{(item.price * item.quantity).toFixed(2)}</p>
                                 </div>
                                 <p className="mt-1 text-sm text-gray-500">{item.restaurant_name}</p>
                                 <div className="flex items-center mt-2">
@@ -214,7 +214,7 @@ const HomePage: React.FC = () => {
                 <div className="border-t border-gray-200 py-6 px-4 sm:px-6">
                   <div className="flex justify-between text-base font-medium text-gray-900">
                     <p>Subtotal</p>
-                    <p>${total.toFixed(2)}</p>
+                    <p>৳{total.toFixed(2)}</p>
                   </div>
                   <p className="mt-0.5 text-sm text-gray-500">Shipping and taxes calculated at checkout.</p>
                   <div className="mt-6">
@@ -487,7 +487,7 @@ const HomePage: React.FC = () => {
                   <div className="flex justify-between items-start mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                      ${item.price.toFixed(2)}
+                      ৳{item.price.toFixed(2)}
                     </span>
                   </div>
 

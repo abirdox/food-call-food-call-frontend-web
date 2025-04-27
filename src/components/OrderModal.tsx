@@ -88,8 +88,8 @@ const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onUpdatePayment
                           <p className="text-xs text-gray-500">{item.food_item?.restaurant?.name}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-sm">${item.price.toFixed(2)} x {item.quantity}</p>
-                          <p className="text-sm font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                          <p className="text-sm">৳{item.price.toFixed(2)} x {item.quantity}</p>
+                          <p className="text-sm font-medium">৳{(item.price * item.quantity).toFixed(2)}</p>
                         </div>
                       </div>
                     </div>
@@ -102,7 +102,7 @@ const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onUpdatePayment
               <div className="mt-3 pt-3 border-t border-gray-200">
                 <div className="flex justify-between items-center">
                   <p className="text-sm font-medium">Total</p>
-                  <p className="text-sm font-bold">${order.total_amount.toFixed(2)}</p>
+                  <p className="text-sm font-bold">৳{order.total_amount.toFixed(2)}</p>
                 </div>
               </div>
             </div>

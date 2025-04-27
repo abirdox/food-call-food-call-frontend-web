@@ -180,7 +180,7 @@ const FoodItemForm: React.FC = () => {
             {/* Price */}
             <div className="sm:col-span-2">
               <label htmlFor="price" className="block text-sm font-medium text-gray-700">
-                Price ($) <span className="text-red-500">*</span>
+                Price (৳) <span className="text-red-500">*</span>
               </label>
               <div className="mt-1">
                 <input

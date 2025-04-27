@@ -212,7 +212,7 @@ const OrdersKanban: React.FC = () => {
                                     #{order.id.slice(0, 8)}...
                                   </h4>
                                   <span className="text-xs font-medium px-2 py-1 rounded-full bg-blue-100 text-blue-800">
-                                    ${order.total_amount.toFixed(2)}
+                                    ৳{order.total_amount.toFixed(2)}
                                   </span>
                                 </div>
                                 
@@ -431,8 +431,8 @@ const OrdersKanban: React.FC = () => {
                               <p className="text-xs text-gray-500">{item.food_item?.restaurant?.name}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm">${item.price.toFixed(2)} x {item.quantity}</p>
-                              <p className="text-sm font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                              <p className="text-sm">৳{item.price.toFixed(2)} x {item.quantity}</p>
+                              <p className="text-sm font-medium">৳{(item.price * item.quantity).toFixed(2)}</p>
                             </div>
                           </div>
                         </div>
@@ -445,7 +445,7 @@ const OrdersKanban: React.FC = () => {
                   <div className="mt-3 pt-3 border-t border-gray-200">
                     <div className="flex justify-between items-center">
                       <p className="text-sm font-medium">Total</p>
-                      <p className="text-sm font-bold">${selectedOrder.total_amount.toFixed(2)}</p>
+                      <p className="text-sm font-bold">৳{selectedOrder.total_amount.toFixed(2)}</p>
                     </div>
                   </div>
                 </div>

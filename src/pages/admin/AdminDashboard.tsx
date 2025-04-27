@@ -215,14 +215,14 @@ const AdminDashboard: React.FC = () => {
     },
     { 
       name: 'Total Sales', 
-      value: `$${totalSales.toFixed(2)}`, 
+      value: `${totalSales.toFixed(2)}`, 
       icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
       href: '/admin/orders',
       color: 'bg-purple-50 text-purple-700'
     },
     { 
       name: 'Net Sales', 
-      value: `$${(totalSales-totalCancelledSales).toFixed(2)}`, 
+      value: `${(totalSales-totalCancelledSales).toFixed(2)}`, 
       icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
       href: '/admin/orders',
       color: 'bg-purple-50 text-purple-700'
@@ -333,7 +333,7 @@ const AdminDashboard: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      ${order.total_amount.toFixed(2)}
+                      ৳{order.total_amount.toFixed(2)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {order.currentStatus ? (
