@@ -10,7 +10,9 @@ const FoodItems: React.FC = () => {
   const { foodItems, loading, pagination, refetch, error, deleteFoodItem } = useFoodItems();
   const { restaurants } = useRestaurants();
   const { categories } = useCategories();
+
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchText, setSearchText] = useState('');
   const [selectedRestaurant, setSelectedRestaurant] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [sortOption, setSortOption] = useState<string>('name-asc');
@@ -111,9 +113,17 @@ const FoodItems: React.FC = () => {
               type="text"
               className="block w-full pl-10 pr-3 py-3 border border-transparent rounded-md leading-5 bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-300"
               placeholder="Search for food..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              value={searchText}
+              onChange={e => setSearchText(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && setSearchQuery(searchText)}
             />
+            <button
+                onClick={() => setSearchQuery(searchText)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              >
+                <span className="sr-only">Next</span>
+                <ChevronRight className="h-5 w-5" />
+              </button>
           </div>
         </div>
 

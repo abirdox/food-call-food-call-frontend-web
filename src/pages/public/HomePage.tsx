@@ -11,7 +11,8 @@ const HomePage: React.FC = () => {
   const { restaurants } = useRestaurants();
   const { categories } = useCategories();
   const { createOrder } = useOrders();
-  
+
+  const [searchText, setSearchText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRestaurant, setSelectedRestaurant] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -19,7 +20,7 @@ const HomePage: React.FC = () => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
-  
+
   // Customer details form state
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     name: '',
@@ -27,7 +28,7 @@ const HomePage: React.FC = () => {
     phone: '',
     address: ''
   });
-  
+
   // Cart state from Zustand
   const { items: cartItems, addItem, removeItem, updateQuantity, clearCart, total } = useCart();
 
@@ -40,7 +41,7 @@ const HomePage: React.FC = () => {
       sortBy: sortOption
     });
   }, [searchQuery, selectedRestaurant, selectedCategory, sortOption]);
-  
+
   const handleAddToCart = (item: FoodItem) => {
     addItem({
       id: item.id,
@@ -51,16 +52,16 @@ const HomePage: React.FC = () => {
     });
     toast.success('Added to cart');
   };
-  
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     try {
       if (!cartItems.length) {
         toast.error('Cart is empty');
         return;
       }
-      
+
       await createOrder(customerDetails, cartItems);
       clearCart();
       setOrderModalOpen(false);
@@ -84,7 +85,7 @@ const HomePage: React.FC = () => {
       sortBy: sortOption
     });
   };
-  
+
   if (loading) {
     return (
       <div className="flex h-96 items-center justify-center">
@@ -97,7 +98,7 @@ const HomePage: React.FC = () => {
   const totalPages = Math.ceil(pagination.total / pagination.pageSize);
   const showingFrom = ((pagination.currentPage - 1) * pagination.pageSize) + 1;
   const showingTo = Math.min(pagination.currentPage * pagination.pageSize, pagination.total);
-  
+
   return (
     <div className="max-w-7xl mx-auto relative">
       {/* Hero section */}
@@ -109,7 +110,7 @@ const HomePage: React.FC = () => {
           <p className="text-lg md:text-xl mb-8">
             Explore our wide variety of meals from top local restaurants.
           </p>
-          
+
           {/* Search bar */}
           <div className="relative max-w-md mx-auto">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -119,13 +120,21 @@ const HomePage: React.FC = () => {
               type="text"
               className="block w-full pl-10 pr-3 py-3 border border-transparent rounded-md leading-5 bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-300"
               placeholder="Search for food..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              value={searchText}
+              onChange={e => setSearchText(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && setSearchQuery(searchText)}
             />
+            <button
+              onClick={() => setSearchQuery(searchText)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
+            >
+              <span className="sr-only">Next</span>
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
         </div>
       </div>
-      
+
       {/* Cart button */}
       <button
         onClick={() => setCartOpen(true)}
@@ -138,12 +147,12 @@ const HomePage: React.FC = () => {
           </span>
         )}
       </button>
-      
+
       {/* Cart sidebar */}
       {cartOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden">
           <div className="absolute inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={() => setCartOpen(false)} />
-          
+
           <div className="fixed inset-y-0 right-0 pl-10 max-w-full flex">
             <div className="w-screen max-w-md">
               <div className="h-full flex flex-col bg-white shadow-xl">
@@ -157,7 +166,7 @@ const HomePage: React.FC = () => {
                       <X className="h-6 w-6 text-gray-400 hover:text-gray-500" />
                     </button>
                   </div>
-                  
+
                   <div className="mt-8">
                     <div className="flow-root">
                       {cartItems.length === 0 ? (
@@ -201,7 +210,7 @@ const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="border-t border-gray-200 py-6 px-4 sm:px-6">
                   <div className="flex justify-between text-base font-medium text-gray-900">
                     <p>Subtotal</p>
@@ -223,13 +232,13 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       )}
-      
+
       {/* Order Modal */}
       {orderModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={() => setOrderModalOpen(false)} />
-            
+
             <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
               <div className="sm:flex sm:items-start">
                 <div className="mt-3 text-center sm:mt-0 sm:text-left w-full">
@@ -250,7 +259,7 @@ const HomePage: React.FC = () => {
                             onChange={(e) => setCustomerDetails({ ...customerDetails, name: e.target.value })}
                           />
                         </div>
-                        
+
                         <div>
                           <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                             Email
@@ -263,7 +272,7 @@ const HomePage: React.FC = () => {
                             onChange={(e) => setCustomerDetails({ ...customerDetails, email: e.target.value })}
                           />
                         </div>
-                        
+
                         <div>
                           <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
                             Phone
@@ -277,7 +286,7 @@ const HomePage: React.FC = () => {
                             onChange={(e) => setCustomerDetails({ ...customerDetails, phone: e.target.value })}
                           />
                         </div>
-                        
+
                         <div>
                           <label htmlFor="address" className="block text-sm font-medium text-gray-700">
                             Delivery Address
@@ -292,7 +301,7 @@ const HomePage: React.FC = () => {
                           />
                         </div>
                       </div>
-                      
+
                       <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
                         <button
                           type="submit"
@@ -316,22 +325,22 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       )}
-      
+
       {/* Filters section */}
       <div className="bg-white rounded-lg shadow mb-8 p-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
           <h2 className="text-lg font-medium text-gray-900 mb-4 md:mb-0">Our Menu</h2>
-          
+
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setFiltersOpen(!filtersOpen)}
               className="flex items-center text-sm text-gray-700 hover:text-orange-500 md:hidden"
             >
-              <Filter className="h-4 w-4 mr-1" /> 
+              <Filter className="h-4 w-4 mr-1" />
               Filters
               <ChevronDown className={`h-4 w-4 ml-1 transform transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
             </button>
-            
+
             <div className="hidden md:flex md:items-center md:space-x-4">
               {/* Restaurant filter */}
               <div>
@@ -352,7 +361,7 @@ const HomePage: React.FC = () => {
                   ))}
                 </select>
               </div>
-              
+
               {/* Category filter */}
               <div>
                 <label htmlFor="category-filter" className="block text-sm font-medium text-gray-700 mb-1">
@@ -372,7 +381,7 @@ const HomePage: React.FC = () => {
                   ))}
                 </select>
               </div>
-              
+
               {/* Sort options */}
               <div>
                 <label htmlFor="sort-options" className="block text-sm font-medium text-gray-700 mb-1">
@@ -393,7 +402,7 @@ const HomePage: React.FC = () => {
             </div>
           </div>
         </div>
-        
+
         {/* Mobile filters (collapsible) */}
         {filtersOpen && (
           <div className="md:hidden space-y-4 mt-4 pb-4 border-b border-gray-200">
@@ -416,7 +425,7 @@ const HomePage: React.FC = () => {
                 ))}
               </select>
             </div>
-            
+
             {/* Category filter */}
             <div>
               <label htmlFor="category-filter-mobile" className="block text-sm font-medium text-gray-700 mb-1">
@@ -436,7 +445,7 @@ const HomePage: React.FC = () => {
                 ))}
               </select>
             </div>
-            
+
             {/* Sort options */}
             <div>
               <label htmlFor="sort-options-mobile" className="block text-sm font-medium text-gray-700 mb-1">
@@ -457,7 +466,7 @@ const HomePage: React.FC = () => {
           </div>
         )}
       </div>
-      
+
       {/* Food items grid */}
       {foodItems.length > 0 ? (
         <>
@@ -466,14 +475,14 @@ const HomePage: React.FC = () => {
               <div key={item.id} className="bg-white rounded-xl shadow-md overflow-hidden transform transition duration-300 hover:scale-105 hover:shadow-lg">
                 {item.image_url && (
                   <div className="h-48 w-full overflow-hidden">
-                    <img 
-                      src={item.image_url} 
-                      alt={item.name} 
+                    <img
+                      src={item.image_url}
+                      alt={item.name}
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
                     />
                   </div>
                 )}
-                
+
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
@@ -481,11 +490,11 @@ const HomePage: React.FC = () => {
                       ${item.price.toFixed(2)}
                     </span>
                   </div>
-                  
+
                   {item.description && (
                     <p className="text-gray-600 text-sm mb-4 line-clamp-2">{item.description}</p>
                   )}
-                  
+
                   <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                     <span className="text-sm text-gray-500">
                       {item.restaurant?.name}
@@ -494,7 +503,7 @@ const HomePage: React.FC = () => {
                       {item.category?.name}
                     </span>
                   </div>
-                  
+
                   <button
                     onClick={() => handleAddToCart(item)}
                     className="mt-4 w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
@@ -535,7 +544,7 @@ const HomePage: React.FC = () => {
               </div>
               <div>
                 <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                <button
+                  <button
                     onClick={() => handlePageChange(1)}
                     disabled={pagination.currentPage === 1}
                     className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"
@@ -551,23 +560,23 @@ const HomePage: React.FC = () => {
                     <span className="sr-only">Previous</span>
                     <ChevronLeft className="h-5 w-5" />
                   </button>
-                  
+
                   {/* Page numbers */}
                   {[...Array(totalPages)].map((_, i) => {
-                    if (pagination.currentPage-4 < i && i < pagination.currentPage+2) return (
-                    <button
-                      key={i + 1}
-                      onClick={() => handlePageChange(i + 1)}
-                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                        pagination.currentPage === i + 1
-                          ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
-                          : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
-                      }`}
-                    >
-                      {i + 1}
-                    </button>
-                  )})}
-                  
+                    if (pagination.currentPage - 4 < i && i < pagination.currentPage + 2) return (
+                      <button
+                        key={i + 1}
+                        onClick={() => handlePageChange(i + 1)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${pagination.currentPage === i + 1
+                            ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                          }`}
+                      >
+                        {i + 1}
+                      </button>
+                    )
+                  })}
+
                   <button
                     onClick={() => handlePageChange(pagination.currentPage + 1)}
                     disabled={pagination.currentPage === totalPages}
