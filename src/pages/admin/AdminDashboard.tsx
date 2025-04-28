@@ -13,9 +13,11 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useOrders } from '../../hooks/useOrders';
+import DateRangeSelector from '../../components/DateRangeSelector';
 
 const AdminDashboard: React.FC = () => {
-  const { orders, loading: ordersLoading } = useOrders();
+  const { orders, loading: ordersLoading, dateRange, setDateRange } = useOrders();
+  const [selectedRange, setSelectedRange] = useState('today');
   const [foodCount, setFoodCount] = useState(0);
   const [restaurantCount, setRestaurantCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
@@ -81,8 +83,8 @@ const AdminDashboard: React.FC = () => {
     
     fetchCounts();
   }, []);
-  
-  // Get recent orders
+
+  // Get recent orders with date range
   useEffect(() => {
     const fetchRecentOrders = async () => {
       try {
@@ -93,14 +95,15 @@ const AdminDashboard: React.FC = () => {
             order_tracking(*, status:order_statuses(*)),
             payments(is_received, amount)
           `)
+          .gte('created_at', dateRange.start.toISOString())
+          .lte('created_at', dateRange.end.toISOString())
           .order('created_at', { ascending: false })
           .limit(5);
           
         if (error) throw error;
-
+        
         // Process the data to get the most recent status for each order
         const processedOrders = data.map(order => {
-          // Sort tracking by timestamp, most recent first
           const sortedTracking = [...order.order_tracking].sort(
             (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
           );
@@ -122,10 +125,9 @@ const AdminDashboard: React.FC = () => {
     };
     
     fetchRecentOrders();
-  }, []);
+  }, [dateRange]);
   
   // Calculate stats from orders
-  // const totalSales = orders ? orders.reduce((sum, order) => sum + order.total_amount, 0) : 0;
   const totalSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received ? order.total_amount : 0), 0) : 0;
   const totalCancelledSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received && order.status?.name === 'Cancelled'? order.total_amount : 0), 0) : 0;
   const newOrdersCount = orders ? orders.filter(order => 
@@ -140,9 +142,6 @@ const AdminDashboard: React.FC = () => {
   const cancelledOrdersCount = orders ? orders.filter(order => 
     order.status?.name === 'Cancelled'
   ).length : 0;
-  // const newOrdersCount = ordersByStatus ? Object.entries(ordersByStatus).filter(([key, value]) => {
-  //   if (key == statuses.find(status => status.name = "New")?.id) return value
-  // }).length : 0;
   
   const stats = [
     { 
@@ -253,8 +252,20 @@ const AdminDashboard: React.FC = () => {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-500">Welcome to your food delivery admin dashboard</p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+            <p className="text-gray-500">Welcome to your food delivery admin dashboard</p>
+          </div>
+          <DateRangeSelector
+            value={selectedRange}
+            onChange={(value, range) => {
+              setSelectedRange(value);
+              setDateRange(range);
+            }}
+            className="w-48"
+          />
+        </div>
       </div>
       
       {/* Stats grid */}

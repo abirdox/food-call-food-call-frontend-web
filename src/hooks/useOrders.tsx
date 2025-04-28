@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 import { create } from 'zustand';
+import { startOfDay, endOfDay } from 'date-fns';
 
 interface CartItem {
   id: string;
@@ -63,7 +64,7 @@ export interface OrderStatus {
   id: string;
   name: string;
   description: string | null;
-  color: string | null;
+  color: string;
   sequence: number;
 }
 
@@ -99,7 +100,7 @@ export interface Order {
     is_received: boolean;
     amount: number;
     payment_method: string | null;
-  };
+  }[];
 }
 
 export interface OrderWithTracking extends Order {
@@ -122,6 +123,10 @@ export function useOrders() {
   const [statuses, setStatuses] = useState<OrderStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [dateRange, setDateRange] = useState({
+    start: startOfDay(new Date()),
+    end: endOfDay(new Date())
+  });
 
   async function fetchStatuses() {
     try {
@@ -129,9 +134,9 @@ export function useOrders() {
         .from('order_statuses')
         .select('*')
         .order('sequence');
-
+        
       if (error) throw error;
-
+      
       setStatuses(data as OrderStatus[]);
       return data as OrderStatus[];
     } catch (err: any) {
@@ -216,11 +221,11 @@ export function useOrders() {
   async function fetchOrders() {
     setLoading(true);
     setError(null);
-
+    
     try {
       // First get statuses if not already loaded
       const statusList = statuses.length > 0 ? statuses : await fetchStatuses();
-
+      
       // Get orders with their current status
       const { data, error } = await supabase
         .from('orders')
@@ -230,15 +235,17 @@ export function useOrders() {
           items:order_items(
             *,
             food_item:food_items(
-              id,
+              id, 
               name,
               restaurant:restaurants(id, name)
             )
           ),
           payment:payments(is_received, amount, payment_method)
         `)
+        .gte('created_at', dateRange.start.toISOString())
+        .lte('created_at', dateRange.end.toISOString())
         .order('created_at', { ascending: false });
-
+        
       if (error) throw error;
 
       const processedOrders = data.map(order => {
@@ -256,43 +263,43 @@ export function useOrders() {
           // payment
         };
       });
-
+      
       const ordersData = data as Order[];
-
+      
       // Get the current status for each order
       const { data: trackingData, error: trackingError } = await supabase
         .from('order_tracking')
         .select('order_id, status_id, updated_at')
         .in('order_id', ordersData.map(order => order.id))
         .order('updated_at', { ascending: false });
-
+        
       if (trackingError) throw trackingError;
-
+      
       // Group orders by status
       const orderMap: Record<string, Order[]> = {};
-
+      
       // Initialize with empty arrays for all statuses
       statusList.forEach(status => {
         orderMap[status.id] = [];
       });
-
+      
       // Create a map of the latest status for each order
       const latestStatusByOrder: Record<string, { status_id: string, updated_at: string }> = {};
-
+      
       trackingData.forEach(track => {
-        if (!latestStatusByOrder[track.order_id] ||
-          new Date(track.updated_at) > new Date(latestStatusByOrder[track.order_id].updated_at)) {
+        if (!latestStatusByOrder[track.order_id] || 
+            new Date(track.updated_at) > new Date(latestStatusByOrder[track.order_id].updated_at)) {
           latestStatusByOrder[track.order_id] = {
             status_id: track.status_id,
             updated_at: track.updated_at
           };
         }
       });
-
+      
       // Assign orders to their status groups
       ordersData.forEach(order => {
         const statusInfo = latestStatusByOrder[order.id];
-
+        
         if (statusInfo) {
           const statusId = statusInfo.status_id;
           const orderWithStatus = {
@@ -300,7 +307,7 @@ export function useOrders() {
             current_status: statusInfo,
             status: statusList.find(s => s.id === statusId)
           };
-
+          
           if (orderMap[statusId]) {
             orderMap[statusId].push(orderWithStatus);
           }
@@ -336,9 +343,9 @@ export function useOrders() {
         `)
         .eq('id', id)
         .single();
-
+        
       if (error) throw error;
-
+      
       // Get the status history
       const { data: trackingData, error: trackingError } = await supabase
         .from('order_tracking')
@@ -348,9 +355,9 @@ export function useOrders() {
         `)
         .eq('order_id', id)
         .order('updated_at', { ascending: false });
-
+        
       if (trackingError) throw trackingError;
-
+      
       // Add current status to order
       if (trackingData.length > 0) {
         const currentStatus = trackingData[0].status;
@@ -359,7 +366,7 @@ export function useOrders() {
           status: currentStatus
         } as Order;
       }
-
+      
       return data as Order;
     } catch (err: any) {
       console.error('Error fetching order:', err);
@@ -378,11 +385,11 @@ export function useOrders() {
           status_id: statusId,
           notes: notes || null
         }]);
-
+        
       if (error) throw error;
-
+      
       toast.success('Order status updated successfully');
-
+      
       // Refresh orders
       await fetchOrders();
     } catch (err: any) {
@@ -397,23 +404,23 @@ export function useOrders() {
       // First check if a payment record exists
       const { data, error: fetchError } = await supabase
         .from('payments')
-        .select('id, amount')
+        .select('id, amount, payment_method')
         .eq('order_id', orderId)
         .single();
-
+        
       if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 is "No rows returned" error
         throw fetchError;
       }
-
+      
       // Get order amount
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .select('total_amount')
         .eq('id', orderId)
         .single();
-
+        
       if (orderError) throw orderError;
-
+      
       if (data) {
         // Update existing payment record
         const { error } = await supabase
@@ -424,7 +431,7 @@ export function useOrders() {
             payment_date: isReceived ? new Date().toISOString() : null
           })
           .eq('id', data.id);
-
+          
         if (error) throw error;
       } else {
         // Create new payment record
@@ -437,10 +444,10 @@ export function useOrders() {
             payment_method: paymentMethod || 'Unknown',
             payment_date: isReceived ? new Date().toISOString() : null
           }]);
-
+          
         if (error) throw error;
       }
-
+      
       // If payment is received, create accounting entry
       if (isReceived) {
         // Get entry type for payment received
@@ -449,21 +456,21 @@ export function useOrders() {
           .select('id')
           .eq('code', 'PR')
           .single();
-
+          
         if (entryTypeError) throw entryTypeError;
-
+        
         // Get cash and accounts receivable accounts
         const { data: accountsData, error: accountsError } = await supabase
           .from('general_accounts')
           .select('id, name')
           .in('name', ['Cash', 'Accounts Receivable'])
           .order('name');
-
+          
         if (accountsError) throw accountsError;
-
+        
         const cashAccount = accountsData.find(a => a.name === 'Cash');
         const receivableAccount = accountsData.find(a => a.name === 'Accounts Receivable');
-
+        
         if (cashAccount && receivableAccount) {
           // Create accounting entry
           const { error: entryError } = await supabase
@@ -476,13 +483,13 @@ export function useOrders() {
               order_id: orderId,
               notes: 'Payment received for order'
             }]);
-
+            
           if (entryError) throw entryError;
         }
       }
-
+      
       toast.success('Payment status updated successfully');
-
+      
       // Refresh orders
       await fetchOrders();
     } catch (err: any) {
@@ -494,7 +501,7 @@ export function useOrders() {
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [dateRange]);
 
   return {
     orders,
@@ -502,6 +509,8 @@ export function useOrders() {
     statuses,
     loading,
     error,
+    dateRange,
+    setDateRange,
     refetch: fetchOrders,
     getOrder,
     createOrder,

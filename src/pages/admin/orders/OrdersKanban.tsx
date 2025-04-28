@@ -3,6 +3,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea
 import { Clock, AlertCircle, Users, Phone, DollarSign, Check, X } from 'lucide-react';
 import { useOrders } from '../../../hooks/useOrders';
 import { formatDistanceToNow } from 'date-fns';
+import DateRangeSelector from '../../../components/DateRangeSelector';
 
 const OrdersKanban: React.FC = () => {
   const { 
@@ -11,9 +12,11 @@ const OrdersKanban: React.FC = () => {
     loading, 
     error, 
     updateOrderStatus,
-    updatePaymentStatus 
+    updatePaymentStatus,
+    setDateRange
   } = useOrders();
   
+  const [selectedRange, setSelectedRange] = useState('today');
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -152,6 +155,14 @@ const OrdersKanban: React.FC = () => {
           <h1 className="text-2xl font-bold text-gray-900">Order Management</h1>
           <p className="text-gray-500">Track and manage customer orders</p>
         </div>
+        <DateRangeSelector
+          value={selectedRange}
+          onChange={(value, range) => {
+            setSelectedRange(value);
+            setDateRange(range);
+          }}
+          className="w-48"
+        />
       </div>
       
       {/* Kanban Board */}
@@ -212,7 +223,7 @@ const OrdersKanban: React.FC = () => {
                                     #{order.id.slice(0, 8)}...
                                   </h4>
                                   <span className="text-xs font-medium px-2 py-1 rounded-full bg-blue-100 text-blue-800">
-                                    ৳{order.total_amount.toFixed(2)}
+                                    ${order.total_amount.toFixed(2)}
                                   </span>
                                 </div>
                                 
@@ -431,8 +442,8 @@ const OrdersKanban: React.FC = () => {
                               <p className="text-xs text-gray-500">{item.food_item?.restaurant?.name}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm">৳{item.price.toFixed(2)} x {item.quantity}</p>
-                              <p className="text-sm font-medium">৳{(item.price * item.quantity).toFixed(2)}</p>
+                              <p className="text-sm">${item.price.toFixed(2)} x {item.quantity}</p>
+                              <p className="text-sm font-medium">${(item.price * item.quantity).toFixed(2)}</p>
                             </div>
                           </div>
                         </div>
@@ -445,7 +456,7 @@ const OrdersKanban: React.FC = () => {
                   <div className="mt-3 pt-3 border-t border-gray-200">
                     <div className="flex justify-between items-center">
                       <p className="text-sm font-medium">Total</p>
-                      <p className="text-sm font-bold">৳{selectedOrder.total_amount.toFixed(2)}</p>
+                      <p className="text-sm font-bold">${selectedOrder.total_amount.toFixed(2)}</p>
                     </div>
                   </div>
                 </div>
