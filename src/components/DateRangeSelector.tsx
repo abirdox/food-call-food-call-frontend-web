@@ -16,136 +16,13 @@ export type DateRangeOption = {
 };
 
 interface DateRangeSelectorProps {
-  onChange: (range: DateRange) => void;
   className?: string;
   dateRange: DateRange
 }
 
-const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ onChange, dateRange }) => {
+const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ dateRange }) => {
 
   const { selectedRange, setSelectedRange, counter, setCounter } = useDateRange();
-
-  const previous = () => {
-    let count = counter - 1
-    setCounter(count)
-
-    if (selectedRange == 'Day') {
-      onChange({
-        start: startOfDay(addDays(new Date(), count)),
-        end: endOfDay(addDays(new Date(), count))
-      })
-    }
-    else if (selectedRange == 'Week') {
-      onChange({
-        start: startOfWeek(addWeeks(new Date(), count)),
-        end: endOfWeek(addWeeks(new Date(), count))
-      })
-    }
-    else if (selectedRange == 'Month') {
-      onChange({
-        start: startOfMonth(addMonths(new Date(), count)),
-        end: endOfMonth(addMonths(new Date(), count))
-      })
-    }
-    else if (selectedRange == 'Year') {
-      onChange({
-        start: startOfYear(addYears(new Date(), count)),
-        end: endOfYear(addYears(new Date(), count))
-      })
-    }
-  }
-
-  const current = () => {
-    let count = 0
-    setCounter(count)
-
-    if (selectedRange == 'Day') {
-      onChange({
-        start: startOfDay(new Date()),
-        end: endOfDay(new Date())
-      })
-    }
-    else if (selectedRange == 'Week') {
-      onChange({
-        start: startOfWeek(new Date()),
-        end: endOfWeek(new Date())
-      })
-    }
-    else if (selectedRange == 'Month') {
-      onChange({
-        start: startOfMonth(new Date()),
-        end: endOfMonth(new Date())
-      })
-    }
-    else if (selectedRange == 'Year') {
-      onChange({
-        start: startOfYear(new Date()),
-        end: endOfYear(new Date())
-      })
-    }
-  }
-
-  const next = () => {
-    let count = counter + 1
-    setCounter(count)
-
-    if (selectedRange == 'Day') {
-      onChange({
-        start: startOfDay(addDays(new Date(), count)),
-        end: endOfDay(addDays(new Date(), count))
-      })
-    }
-    else if (selectedRange == 'Week') {
-      onChange({
-        start: startOfWeek(addWeeks(new Date(), count)),
-        end: endOfWeek(addWeeks(new Date(), count))
-      })
-    }
-    else if (selectedRange == 'Month') {
-      onChange({
-        start: startOfMonth(addMonths(new Date(), count)),
-        end: endOfMonth(addMonths(new Date(), count))
-      })
-    }
-    else if (selectedRange == 'Year') {
-      onChange({
-        start: startOfYear(addYears(new Date(), count)),
-        end: endOfYear(addYears(new Date(), count))
-      })
-    }
-  }
-
-  const changeRangeType = (range_type: Range) => {
-
-    let count = 0
-    setCounter(count)
-    setSelectedRange(range_type)
-
-    if (range_type == 'Day') {
-      onChange({
-        start: startOfDay(new Date()),
-        end: endOfDay(new Date())
-      })
-    }
-    else if (range_type == 'Week') {
-      onChange({
-        start: startOfWeek(new Date()),
-        end: endOfWeek(new Date())
-      })
-    }
-    else if (range_type == 'Month') {
-      onChange({
-        start: startOfMonth(new Date()),
-        end: endOfMonth(new Date())
-      })
-    }
-    else if (range_type == 'Year') {
-      onChange({
-        start: startOfYear(new Date()),
-        end: endOfYear(new Date())
-      })
-    }
-  }
 
   return (
     <div className="flex flex-wrap items-center gap-4 p-4 bg-white rounded-lg shadow-md">
@@ -156,7 +33,9 @@ const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ onChange, dateRan
           value={selectedRange}
           onChange={(e) => {
             const value = e.target.value as Range;
-            changeRangeType(value)
+            // changeRangeType(value)
+            setCounter(0)
+            setSelectedRange(value)
           }}
         >
           {ranges.map(option => (
@@ -176,7 +55,7 @@ const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ onChange, dateRan
         <button
           className="px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-sm"
           onClick={() => {
-            previous()
+            setCounter((c) => c - 1)
           }
           }
         >
@@ -185,14 +64,14 @@ const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ onChange, dateRan
         <button
           disabled={counter === 0}
           className={`px-3 py-2  text-white rounded-lg text-sm ${counter === 0 ? 'bg-gray-400 hover:bg-gray-400 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600'}`}
-          onClick={current}
+          onClick={() => setCounter(0)}
         >
           Current
         </button>
         <button
           disabled={counter === 0}
           className={`px-3 py-2  text-white rounded-lg text-sm ${counter === 0 ? 'bg-gray-400 hover:bg-gray-400 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'}`}
-          onClick={next}
+          onClick={() => setCounter((c) => c + 1)}
         >
           Next
         </button>

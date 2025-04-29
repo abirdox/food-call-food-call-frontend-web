@@ -16,7 +16,7 @@ import { useOrders } from '../../hooks/useOrders';
 import DateRangeSelector from '../../components/DateRangeSelector';
 
 const AdminDashboard: React.FC = () => {
-  const { orders, loading: ordersLoading, dateRange, setDateRange } = useOrders();
+  const { orders, loading: ordersLoading, dateRange } = useOrders();
   const [foodCount, setFoodCount] = useState(0);
   const [restaurantCount, setRestaurantCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
@@ -258,10 +258,6 @@ const AdminDashboard: React.FC = () => {
           </div>
           <DateRangeSelector
             dateRange={dateRange}
-            onChange={(range) => {
-              console.log(range)
-              setDateRange(range);
-            }}
           />
         </div>
       </div>

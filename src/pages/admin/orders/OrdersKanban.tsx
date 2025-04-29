@@ -14,7 +14,6 @@ const OrdersKanban: React.FC = () => {
     updateOrderStatus,
     updatePaymentStatus,
     dateRange,
-    setDateRange
   } = useOrders();
 
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
@@ -146,10 +145,6 @@ const OrdersKanban: React.FC = () => {
         </div>
         <DateRangeSelector
           dateRange={dateRange}
-          onChange={(range) => {
-            setDateRange(range);
-          }}
-          className="w-48"
         />
       </div>
 
