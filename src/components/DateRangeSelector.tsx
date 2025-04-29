@@ -1,4 +1,5 @@
 import React from 'react';
+import { Calendar } from 'lucide-react';
 import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, addWeeks, addMonths, addYears, addDays } from 'date-fns';
 import { Range, ranges, useDateRange } from '../context/DateRangeContext';
 
@@ -201,6 +202,10 @@ const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ onChange, dateRan
         <span className="text-xs opacity-80">{format(dateRange.start, 'dd MMMM, yyyy')}</span>
         <span className="text-xs opacity-80">{format(dateRange.end, 'dd MMMM, yyyy')}</span>
       </div>
+
+      <button className="flex items-center gap-2 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white border-blue-600 rounded-lg text-sm">
+        <Calendar className="h-5 w-5 text-white" />
+      </button>
     </div>
 
   );

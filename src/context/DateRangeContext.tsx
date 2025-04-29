@@ -1,13 +1,13 @@
-import React, { createContext, useContext, useState} from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 export type Range = "Day" | "Week" | "Month" | "Year";
 export const ranges: Range[] = ["Day", "Week", "Month", "Year"];
 
 interface DateRangeContextType {
   selectedRange: Range
-  setSelectedRange: (range: Range) => void
+  setSelectedRange: React.Dispatch<React.SetStateAction<Range>>
   counter: number
-  setCounter: (count: number) => void
+  setCounter: React.Dispatch<React.SetStateAction<number>>
 }
 
 const DateRangeContext = createContext<DateRangeContextType | undefined>(undefined);
