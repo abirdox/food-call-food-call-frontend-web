@@ -1,6 +1,7 @@
 import React from 'react';
-import { Calendar } from 'lucide-react';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, subWeeks, subMonths, subYears, addWeeks, addMonths, addYears } from 'date-fns';
+import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, addWeeks, addMonths, addYears, addDays } from 'date-fns';
+import { Range, ranges, useDateRange } from '../context/DateRangeContext';
+
 
 export type DateRange = {
   start: Date;
@@ -13,128 +14,195 @@ export type DateRangeOption = {
   getRange: () => DateRange;
 };
 
-const dateRangeOptions: DateRangeOption[] = [
-  {
-    label: 'Today',
-    value: 'today',
-    getRange: () => ({
-      start: startOfDay(new Date()),
-      end: endOfDay(new Date())
-    })
-  },
-  {
-    label: 'This Week',
-    value: 'this-week',
-    getRange: () => ({
-      start: startOfWeek(new Date()),
-      end: endOfWeek(new Date())
-    })
-  },
-  {
-    label: 'Previous Week',
-    value: 'prev-week',
-    getRange: () => ({
-      start: startOfWeek(subWeeks(new Date(), 1)),
-      end: endOfWeek(subWeeks(new Date(), 1))
-    })
-  },
-  {
-    label: 'Next Week',
-    value: 'next-week',
-    getRange: () => ({
-      start: startOfWeek(addWeeks(new Date(), 1)),
-      end: endOfWeek(addWeeks(new Date(), 1))
-    })
-  },
-  {
-    label: 'This Month',
-    value: 'this-month',
-    getRange: () => ({
-      start: startOfMonth(new Date()),
-      end: endOfMonth(new Date())
-    })
-  },
-  {
-    label: 'Last Month',
-    value: 'last-month',
-    getRange: () => ({
-      start: startOfMonth(subMonths(new Date(), 1)),
-      end: endOfMonth(subMonths(new Date(), 1))
-    })
-  },
-  {
-    label: 'Previous Month',
-    value: 'prev-month',
-    getRange: () => ({
-      start: startOfMonth(subMonths(new Date(), 2)),
-      end: endOfMonth(subMonths(new Date(), 2))
-    })
-  },
-  {
-    label: 'This Year',
-    value: 'this-year',
-    getRange: () => ({
-      start: startOfYear(new Date()),
-      end: endOfYear(new Date())
-    })
-  },
-  {
-    label: 'Last Year',
-    value: 'last-year',
-    getRange: () => ({
-      start: startOfYear(subYears(new Date(), 1)),
-      end: endOfYear(subYears(new Date(), 1))
-    })
-  },
-  {
-    label: 'Previous Year',
-    value: 'prev-year',
-    getRange: () => ({
-      start: startOfYear(subYears(new Date(), 2)),
-      end: endOfYear(subYears(new Date(), 2))
-    })
-  },
-  {
-    label: 'Next Year',
-    value: 'next-year',
-    getRange: () => ({
-      start: startOfYear(addYears(new Date(), 1)),
-      end: endOfYear(addYears(new Date(), 1))
-    })
-  }
-];
-
 interface DateRangeSelectorProps {
-  value: string;
-  onChange: (value: string,range: DateRange) => void;
+  onChange: (range: DateRange) => void;
   className?: string;
+  dateRange: DateRange
 }
 
-const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ value, onChange, className = '' }) => {
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedOption = dateRangeOptions.find(option => option.value === e.target.value);
-    if (selectedOption) {
-      onChange(e.target.value, selectedOption.getRange());
+const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({ onChange, dateRange }) => {
+
+  const { selectedRange, setSelectedRange, counter, setCounter } = useDateRange();
+
+  const previous = () => {
+    let count = counter - 1
+    setCounter(count)
+
+    if (selectedRange == 'Day') {
+      onChange({
+        start: startOfDay(addDays(new Date(), count)),
+        end: endOfDay(addDays(new Date(), count))
+      })
     }
-  };
+    else if (selectedRange == 'Week') {
+      onChange({
+        start: startOfWeek(addWeeks(new Date(), count)),
+        end: endOfWeek(addWeeks(new Date(), count))
+      })
+    }
+    else if (selectedRange == 'Month') {
+      onChange({
+        start: startOfMonth(addMonths(new Date(), count)),
+        end: endOfMonth(addMonths(new Date(), count))
+      })
+    }
+    else if (selectedRange == 'Year') {
+      onChange({
+        start: startOfYear(addYears(new Date(), count)),
+        end: endOfYear(addYears(new Date(), count))
+      })
+    }
+  }
+
+  const current = () => {
+    let count = 0
+    setCounter(count)
+
+    if (selectedRange == 'Day') {
+      onChange({
+        start: startOfDay(new Date()),
+        end: endOfDay(new Date())
+      })
+    }
+    else if (selectedRange == 'Week') {
+      onChange({
+        start: startOfWeek(new Date()),
+        end: endOfWeek(new Date())
+      })
+    }
+    else if (selectedRange == 'Month') {
+      onChange({
+        start: startOfMonth(new Date()),
+        end: endOfMonth(new Date())
+      })
+    }
+    else if (selectedRange == 'Year') {
+      onChange({
+        start: startOfYear(new Date()),
+        end: endOfYear(new Date())
+      })
+    }
+  }
+
+  const next = () => {
+    let count = counter + 1
+    setCounter(count)
+
+    if (selectedRange == 'Day') {
+      onChange({
+        start: startOfDay(addDays(new Date(), count)),
+        end: endOfDay(addDays(new Date(), count))
+      })
+    }
+    else if (selectedRange == 'Week') {
+      onChange({
+        start: startOfWeek(addWeeks(new Date(), count)),
+        end: endOfWeek(addWeeks(new Date(), count))
+      })
+    }
+    else if (selectedRange == 'Month') {
+      onChange({
+        start: startOfMonth(addMonths(new Date(), count)),
+        end: endOfMonth(addMonths(new Date(), count))
+      })
+    }
+    else if (selectedRange == 'Year') {
+      onChange({
+        start: startOfYear(addYears(new Date(), count)),
+        end: endOfYear(addYears(new Date(), count))
+      })
+    }
+  }
+
+  const changeRangeType = (range_type: Range) => {
+
+    let count = 0
+    setCounter(count)
+    setSelectedRange(range_type)
+
+    if (range_type == 'Day') {
+      onChange({
+        start: startOfDay(new Date()),
+        end: endOfDay(new Date())
+      })
+    }
+    else if (range_type == 'Week') {
+      onChange({
+        start: startOfWeek(new Date()),
+        end: endOfWeek(new Date())
+      })
+    }
+    else if (range_type == 'Month') {
+      onChange({
+        start: startOfMonth(new Date()),
+        end: endOfMonth(new Date())
+      })
+    }
+    else if (range_type == 'Year') {
+      onChange({
+        start: startOfYear(new Date()),
+        end: endOfYear(new Date())
+      })
+    }
+  }
 
   return (
-    <div className={`relative ${className}`}>
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <Calendar className="h-5 w-5 text-gray-400" />
+    <div className="flex flex-wrap items-center gap-4 p-4 bg-white rounded-lg shadow-md">
+
+      <div className="relative">
+        <select
+          className="appearance-none bg-gray-100 border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500"
+          value={selectedRange}
+          onChange={(e) => {
+            const value = e.target.value as Range;
+            changeRangeType(value)
+          }}
+        >
+          {ranges.map(option => (
+            <option key={option} value={option} >
+              {option}
+            </option>
+          ))}
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
       </div>
-      <select
-        value={value}
-        onChange={handleChange}
-        className="block w-full pl-10 pr-3 py-2 text-base border-gray-300 focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm rounded-md"
-      >
-        {dateRangeOptions.map(option => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+
+      <div className="flex items-center gap-2">
+        <button
+          className="px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-sm"
+          onClick={() => {
+            previous()
+          }
+          }
+        >
+          Previous
+        </button>
+        <button
+          disabled={counter === 0}
+          className={`px-3 py-2  text-white rounded-lg text-sm ${counter === 0 ? 'bg-gray-400 hover:bg-gray-400 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600'}`}
+          onClick={current}
+        >
+          Current
+        </button>
+        <button
+          disabled={counter === 0}
+          className={`px-3 py-2  text-white rounded-lg text-sm ${counter === 0 ? 'bg-gray-400 hover:bg-gray-400 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'}`}
+          onClick={next}
+        >
+          Next
+        </button>
+      </div>
+
+      <div className="px-3 py-2 text-gray-800 rounded-lg text-sm flex flex-col items-center justify-center cursor-pointer">
+        <span className="text-xs opacity-80">{format(dateRange.start, 'dd MMMM, yyyy')}</span>
+        <span className="text-xs opacity-80">{format(dateRange.end, 'dd MMMM, yyyy')}</span>
+      </div>
     </div>
+
   );
 };
 

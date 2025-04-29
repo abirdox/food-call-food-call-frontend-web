@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Pizza, 
-  Store, 
-  Tag, 
-  ClipboardList, 
-  CreditCard, 
+import {
+  Pizza,
+  Store,
+  Tag,
+  ClipboardList,
+  CreditCard,
   TrendingUp,
   AlertCircle,
   Users,
@@ -17,7 +17,6 @@ import DateRangeSelector from '../../components/DateRangeSelector';
 
 const AdminDashboard: React.FC = () => {
   const { orders, loading: ordersLoading, dateRange, setDateRange } = useOrders();
-  const [selectedRange, setSelectedRange] = useState('today');
   const [foodCount, setFoodCount] = useState(0);
   const [restaurantCount, setRestaurantCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
@@ -25,34 +24,34 @@ const AdminDashboard: React.FC = () => {
   const [receivedPayments, setReceivedPayments] = useState(0);
   const [loading, setLoading] = useState(true);
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
-  
+
   // Count items
   useEffect(() => {
     const fetchCounts = async () => {
       setLoading(true);
-      
+
       try {
         // Get food items count
         const { count: foodItemsCount, error: foodError } = await supabase
           .from('food_items')
           .select('*', { count: 'exact', head: true });
-          
+
         if (foodError) throw foodError;
-        
+
         // Get restaurants count
         const { count: restaurantsCount, error: restaurantError } = await supabase
           .from('restaurants')
           .select('*', { count: 'exact', head: true });
-          
+
         if (restaurantError) throw restaurantError;
-        
+
         // Get categories count
         const { count: categoriesCount, error: categoryError } = await supabase
           .from('categories')
           .select('*', { count: 'exact', head: true });
-          
+
         if (categoryError) throw categoryError;
-        
+
         // Get pending payments count
         const { count: paymentsCount, error: paymentError } = await supabase
           .from('payments')
@@ -63,12 +62,12 @@ const AdminDashboard: React.FC = () => {
 
         // Get pending payments count
         const { count: paymentsReceivedCount, error: paymentReceivedError } = await supabase
-        .from('payments')
-        .select('*', { count: 'exact', head: true })
-        .eq('is_received', true);
-          
+          .from('payments')
+          .select('*', { count: 'exact', head: true })
+          .eq('is_received', true);
+
         if (paymentReceivedError) throw paymentReceivedError;
-        
+
         setFoodCount(foodItemsCount || 0);
         setRestaurantCount(restaurantsCount || 0);
         setCategoryCount(categoriesCount || 0);
@@ -80,7 +79,7 @@ const AdminDashboard: React.FC = () => {
         setLoading(false);
       }
     };
-    
+
     fetchCounts();
   }, []);
 
@@ -99,137 +98,137 @@ const AdminDashboard: React.FC = () => {
           .lte('created_at', dateRange.end.toISOString())
           .order('created_at', { ascending: false })
           .limit(5);
-          
+
         if (error) throw error;
-        
+
         // Process the data to get the most recent status for each order
         const processedOrders = data.map(order => {
           const sortedTracking = [...order.order_tracking].sort(
             (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
           );
-          
+
           const currentStatus = sortedTracking.length > 0 ? sortedTracking[0].status : null;
           const payment = order.payments.length > 0 ? order.payments[0] : null;
-          
+
           return {
             ...order,
             currentStatus,
             payment
           };
         });
-        
+
         setRecentOrders(processedOrders);
       } catch (error) {
         console.error('Error fetching recent orders:', error);
       }
     };
-    
+
     fetchRecentOrders();
   }, [dateRange]);
-  
+
   // Calculate stats from orders
   const totalSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received ? order.total_amount : 0), 0) : 0;
-  const totalCancelledSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received && order.status?.name === 'Cancelled'? order.total_amount : 0), 0) : 0;
-  const newOrdersCount = orders ? orders.filter(order => 
+  const totalCancelledSales = orders ? orders.reduce((sum, order) => sum + ((order?.payment as any)[0]?.is_received && order.status?.name === 'Cancelled' ? order.total_amount : 0), 0) : 0;
+  const newOrdersCount = orders ? orders.filter(order =>
     order.status?.name === 'New'
   ).length : 0;
-  const receivedOrdersCount = orders ? orders.filter(order => 
+  const receivedOrdersCount = orders ? orders.filter(order =>
     order.status?.name === 'Order Received'
   ).length : 0;
-  const deliveredOrdersCount = orders ? orders.filter(order => 
+  const deliveredOrdersCount = orders ? orders.filter(order =>
     order.status?.name === 'Delivered'
   ).length : 0;
-  const cancelledOrdersCount = orders ? orders.filter(order => 
+  const cancelledOrdersCount = orders ? orders.filter(order =>
     order.status?.name === 'Cancelled'
   ).length : 0;
-  
+
   const stats = [
-    { 
-      name: 'Food Items', 
-      value: foodCount, 
+    {
+      name: 'Food Items',
+      value: foodCount,
       icon: <Pizza className="h-6 w-6 text-orange-600" />,
       href: '/admin/food-items',
       color: 'bg-orange-50 text-orange-700'
     },
-    { 
-      name: 'Restaurants', 
-      value: restaurantCount, 
+    {
+      name: 'Restaurants',
+      value: restaurantCount,
       icon: <Store className="h-6 w-6 text-indigo-600" />,
       href: '/admin/restaurants',
       color: 'bg-indigo-50 text-indigo-700'
     },
-    { 
-      name: 'Categories', 
-      value: categoryCount, 
+    {
+      name: 'Categories',
+      value: categoryCount,
       icon: <Tag className="h-6 w-6 text-green-600" />,
       href: '/admin/categories',
       color: 'bg-green-50 text-green-700'
     },
-    { 
-      name: 'New Orders', 
-      value: newOrdersCount, 
+    {
+      name: 'New Orders',
+      value: newOrdersCount,
       icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
       href: '/admin/orders',
       color: 'bg-blue-50 text-blue-700'
     },
-    { 
-      name: 'Received Orders', 
-      value: receivedOrdersCount, 
+    {
+      name: 'Received Orders',
+      value: receivedOrdersCount,
       icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
       href: '/admin/orders',
       color: 'bg-blue-50 text-blue-700'
     },
-    { 
-      name: 'Delivered Orders', 
-      value: deliveredOrdersCount, 
+    {
+      name: 'Delivered Orders',
+      value: deliveredOrdersCount,
       icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
       href: '/admin/orders',
       color: 'bg-blue-50 text-blue-700'
     },
-    { 
-      name: 'Cancelled Orders', 
-      value: cancelledOrdersCount, 
+    {
+      name: 'Cancelled Orders',
+      value: cancelledOrdersCount,
       icon: <ClipboardList className="h-6 w-6 text-blue-600" />,
       href: '/admin/orders',
       color: 'bg-blue-50 text-blue-700'
     },
-    { 
-      name: 'Pending Payments', 
-      value: pendingPayments, 
+    {
+      name: 'Pending Payments',
+      value: pendingPayments,
       icon: <CreditCard className="h-6 w-6 text-yellow-600" />,
       href: '/admin/orders',
       color: 'bg-yellow-50 text-yellow-700'
     },
-    { 
-      name: 'Received Payments', 
-      value: receivedPayments, 
+    {
+      name: 'Received Payments',
+      value: receivedPayments,
       icon: <CreditCard className="h-6 w-6 text-yellow-600" />,
       href: '/admin/orders',
       color: 'bg-yellow-50 text-yellow-700'
     },
-    { 
-      name: 'Cancelled Sales', 
-      value: `৳ ${totalCancelledSales}`, 
+    {
+      name: 'Cancelled Sales',
+      value: `৳ ${totalCancelledSales}`,
       icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
       href: '/admin/orders',
       color: 'bg-yellow-50 text-yellow-700'
     },
-    { 
-      name: 'Total Sales', 
-      value: `৳ ${totalSales.toFixed(2)}`, 
+    {
+      name: 'Total Sales',
+      value: `৳ ${totalSales.toFixed(2)}`,
       icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
       href: '/admin/orders',
       color: 'bg-purple-50 text-purple-700'
     },
-    { 
-      name: 'Net Sales', 
-      value: `৳ ${(totalSales-totalCancelledSales).toFixed(2)}`, 
+    {
+      name: 'Net Sales',
+      value: `৳ ${(totalSales - totalCancelledSales).toFixed(2)}`,
       icon: <TrendingUp className="h-6 w-6 text-purple-600" />,
       href: '/admin/orders',
       color: 'bg-purple-50 text-purple-700'
     },
   ];
-  
+
   if (loading || ordersLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -237,7 +236,7 @@ const AdminDashboard: React.FC = () => {
       </div>
     );
   }
-  
+
   // Format date
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -248,7 +247,7 @@ const AdminDashboard: React.FC = () => {
       minute: '2-digit'
     }).format(date);
   };
-  
+
   return (
     <div>
       <div className="mb-6">
@@ -258,16 +257,15 @@ const AdminDashboard: React.FC = () => {
             <p className="text-gray-500">Welcome to your food delivery admin dashboard</p>
           </div>
           <DateRangeSelector
-            value={selectedRange}
-            onChange={(value, range) => {
-              setSelectedRange(value);
+            dateRange={dateRange}
+            onChange={(range) => {
+              console.log(range)
               setDateRange(range);
             }}
-            className="w-48"
           />
         </div>
       </div>
-      
+
       {/* Stats grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         {stats.map((stat) => (
@@ -292,14 +290,14 @@ const AdminDashboard: React.FC = () => {
           </Link>
         ))}
       </div>
-      
+
       {/* Recent orders */}
       <div className="bg-white shadow rounded-lg overflow-hidden mb-8">
         <div className="px-4 py-5 sm:px-6 border-b border-gray-200">
           <h2 className="text-lg font-medium text-gray-900">Recent Orders</h2>
           <p className="mt-1 text-sm text-gray-500">Latest customer orders</p>
         </div>
-        
+
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
@@ -350,7 +348,7 @@ const AdminDashboard: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {order.currentStatus ? (
-                        <span 
+                        <span
                           className={`px-2 py-1 text-xs font-medium rounded-full`}
                           style={{
                             backgroundColor: `${order.currentStatus.color}20`,
@@ -368,11 +366,10 @@ const AdminDashboard: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       {order.payment ? (
                         <span
-                          className={`px-2 py-1 text-xs font-medium rounded-full ${
-                            order.payment.is_received
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-yellow-100 text-yellow-800'
-                          }`}
+                          className={`px-2 py-1 text-xs font-medium rounded-full ${order.payment.is_received
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                            }`}
                         >
                           {order.payment.is_received ? 'Paid' : 'Pending'}
                         </span>
@@ -397,7 +394,7 @@ const AdminDashboard: React.FC = () => {
             </tbody>
           </table>
         </div>
-        
+
         <div className="bg-gray-50 px-4 py-3 text-right sm:px-6">
           <Link
             to="/admin/orders"

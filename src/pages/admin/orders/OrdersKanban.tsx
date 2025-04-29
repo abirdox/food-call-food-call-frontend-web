@@ -6,29 +6,29 @@ import { formatDistanceToNow } from 'date-fns';
 import DateRangeSelector from '../../../components/DateRangeSelector';
 
 const OrdersKanban: React.FC = () => {
-  const { 
-    ordersByStatus, 
-    statuses, 
-    loading, 
-    error, 
+  const {
+    ordersByStatus,
+    statuses,
+    loading,
+    error,
     updateOrderStatus,
     updatePaymentStatus,
+    dateRange,
     setDateRange
   } = useOrders();
-  
-  const [selectedRange, setSelectedRange] = useState('today');
+
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState('');
-  
+
   const handleDragEnd = (result: DropResult) => {
     const { destination, source, draggableId } = result;
-    
+
     // If dropped outside a droppable area
     if (!destination) return;
-    
+
     // If dropped in the same place
     if (
       destination.droppableId === source.droppableId &&
@@ -36,22 +36,22 @@ const OrdersKanban: React.FC = () => {
     ) {
       return;
     }
-    
+
     // If the order is moved to a new status
     if (destination.droppableId !== source.droppableId) {
       const order = Object.values(ordersByStatus)
         .flat()
         .find(order => order.id === draggableId);
-        
+
       if (order) {
         // Get the current status and the target status
         const currentStatusId = source.droppableId;
         const targetStatusId = destination.droppableId;
-        
+
         // Check if the move is allowed (only forward)
         const currentStatusIndex = statuses.findIndex(s => s.id === currentStatusId);
         const targetStatusIndex = statuses.findIndex(s => s.id === targetStatusId);
-        
+
         if (targetStatusIndex > currentStatusIndex) {
           // Valid forward movement, open the confirmation modal
           setSelectedOrder(order);
@@ -64,7 +64,7 @@ const OrdersKanban: React.FC = () => {
       }
     }
   };
-  
+
   const confirmStatusChange = async () => {
     if (selectedOrder && selectedStatus) {
       try {
@@ -76,12 +76,12 @@ const OrdersKanban: React.FC = () => {
       }
     }
   };
-  
+
   const openOrderDetails = (order: any) => {
     setSelectedOrder(order);
     setOrderModalOpen(true);
   };
-  
+
   const handlePaymentStatusChange = async (orderId: string, isReceived: boolean) => {
     try {
       await updatePaymentStatus(orderId, isReceived);
@@ -90,7 +90,7 @@ const OrdersKanban: React.FC = () => {
       console.error('Error updating payment status:', error);
     }
   };
-  
+
   // Format date
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -101,7 +101,7 @@ const OrdersKanban: React.FC = () => {
       minute: '2-digit'
     }).format(date);
   };
-  
+
   // Get time elapsed since order creation
   const getTimeElapsed = (dateString: string) => {
     try {
@@ -110,18 +110,7 @@ const OrdersKanban: React.FC = () => {
       return 'unknown time';
     }
   };
-  
-  // Get background color based on status (lighter version for cards)
-  const getStatusColor = (color: string | null) => {
-    if (!color) return { bg: 'bg-gray-100', text: 'text-gray-700' };
-    
-    // Convert to more transparent version for background
-    return { 
-      bg: `bg-opacity-10`,
-      text: `text-${color}`
-    };
-  };
-  
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -129,7 +118,7 @@ const OrdersKanban: React.FC = () => {
       </div>
     );
   }
-  
+
   if (error) {
     return (
       <div className="bg-red-50 p-4 rounded-md">
@@ -147,7 +136,7 @@ const OrdersKanban: React.FC = () => {
       </div>
     );
   }
-  
+
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
@@ -156,29 +145,28 @@ const OrdersKanban: React.FC = () => {
           <p className="text-gray-500">Track and manage customer orders</p>
         </div>
         <DateRangeSelector
-          value={selectedRange}
-          onChange={(value, range) => {
-            setSelectedRange(value);
+          dateRange={dateRange}
+          onChange={(range) => {
             setDateRange(range);
           }}
           className="w-48"
         />
       </div>
-      
+
       {/* Kanban Board */}
       <div className="overflow-x-auto">
         <div className="flex min-w-max pb-8 space-x-4">
           <DragDropContext onDragEnd={handleDragEnd}>
             {statuses.map(status => (
               <div key={status.id} className="w-80 flex-shrink-0">
-                <div 
+                <div
                   className="bg-white rounded-t-lg p-2 flex items-center justify-between shadow-sm border-b"
                   style={{ borderBottomColor: status.color || '#e5e7eb' }}
                 >
                   <h3 className="font-medium text-gray-900 ml-2">{status.name}</h3>
-                  <div 
+                  <div
                     className="px-2 py-1 text-xs font-medium rounded-full"
-                    style={{ 
+                    style={{
                       backgroundColor: `${status.color}20`,
                       color: status.color
                     }}
@@ -186,15 +174,14 @@ const OrdersKanban: React.FC = () => {
                     {ordersByStatus[status.id]?.length || 0}
                   </div>
                 </div>
-                
+
                 <Droppable droppableId={status.id}>
                   {(provided, snapshot) => (
                     <div
                       {...provided.droppableProps}
                       ref={provided.innerRef}
-                      className={`min-h-[500px] p-2 rounded-b-lg ${
-                        snapshot.isDraggingOver ? 'bg-orange-50' : 'bg-gray-50'
-                      }`}
+                      className={`min-h-[500px] p-2 rounded-b-lg ${snapshot.isDraggingOver ? 'bg-orange-50' : 'bg-gray-50'
+                        }`}
                     >
                       {ordersByStatus[status.id]?.length > 0 ? (
                         ordersByStatus[status.id].map((order, index) => (
@@ -208,9 +195,8 @@ const OrdersKanban: React.FC = () => {
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 {...provided.dragHandleProps}
-                                className={`mb-2 bg-white p-3 rounded-lg shadow-sm border-l-4 ${
-                                  snapshot.isDragging ? 'shadow-md' : ''
-                                }`}
+                                className={`mb-2 bg-white p-3 rounded-lg shadow-sm border-l-4 ${snapshot.isDragging ? 'shadow-md' : ''
+                                  }`}
                                 style={{
                                   ...provided.draggableProps.style,
                                   borderLeftColor: order.status?.color || '#e5e7eb'
@@ -226,27 +212,26 @@ const OrdersKanban: React.FC = () => {
                                     ${order.total_amount.toFixed(2)}
                                   </span>
                                 </div>
-                                
+
                                 <div className="text-sm text-gray-600 mb-1 flex items-center">
                                   <Users className="h-3 w-3 mr-1" />
                                   {order.customer_name}
                                 </div>
-                                
+
                                 <div className="text-xs text-gray-500 mb-2 flex items-center">
                                   <Clock className="h-3 w-3 mr-1" />
                                   {getTimeElapsed(order.created_at)}
                                 </div>
-                                
+
                                 <div className="flex items-center justify-between mt-2">
                                   <div>
                                     {/* Payment status */}
                                     {order.payment && order.payment.length > 0 ? (
                                       <span
-                                        className={`px-2 py-1 text-xs font-medium rounded-full ${
-                                          order.payment[0].is_received
+                                        className={`px-2 py-1 text-xs font-medium rounded-full ${order.payment[0].is_received
                                             ? 'bg-green-100 text-green-800'
                                             : 'bg-yellow-100 text-yellow-800'
-                                        }`}
+                                          }`}
                                       >
                                         {order.payment[0].is_received ? 'Paid' : 'Unpaid'}
                                       </span>
@@ -256,7 +241,7 @@ const OrdersKanban: React.FC = () => {
                                       </span>
                                     )}
                                   </div>
-                                  
+
                                   <button className="text-xs text-orange-600 hover:text-orange-700">
                                     View Details
                                   </button>
@@ -279,7 +264,7 @@ const OrdersKanban: React.FC = () => {
           </DragDropContext>
         </div>
       </div>
-      
+
       {/* Status Change Confirmation Modal */}
       {statusModalOpen && selectedOrder && selectedStatus && (
         <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
@@ -291,13 +276,13 @@ const OrdersKanban: React.FC = () => {
               <p className="text-sm text-gray-500 mb-4">
                 Are you sure you want to change the status of order #{selectedOrder.id.slice(0, 8)}...?
               </p>
-              
+
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">From:</span>
-                  <span 
+                  <span
                     className="px-2 py-1 text-xs font-medium rounded-full"
-                    style={{ 
+                    style={{
                       backgroundColor: `${selectedOrder.status?.color}20`,
                       color: selectedOrder.status?.color
                     }}
@@ -305,12 +290,12 @@ const OrdersKanban: React.FC = () => {
                     {selectedOrder.status?.name}
                   </span>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-700">To:</span>
-                  <span 
+                  <span
                     className="px-2 py-1 text-xs font-medium rounded-full"
-                    style={{ 
+                    style={{
                       backgroundColor: `${statuses.find(s => s.id === selectedStatus)?.color}20`,
                       color: statuses.find(s => s.id === selectedStatus)?.color
                     }}
@@ -319,7 +304,7 @@ const OrdersKanban: React.FC = () => {
                   </span>
                 </div>
               </div>
-              
+
               {/* Warning for Cancelled status */}
               {statuses.find(s => s.id === selectedStatus)?.name === 'Cancelled' && (
                 <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
@@ -335,7 +320,7 @@ const OrdersKanban: React.FC = () => {
                   </div>
                 </div>
               )}
-              
+
               {/* Add status note */}
               <div className="mb-4">
                 <label htmlFor="status-note" className="block text-sm font-medium text-gray-700 mb-1">
@@ -350,7 +335,7 @@ const OrdersKanban: React.FC = () => {
                   onChange={(e) => setStatusNote(e.target.value)}
                 />
               </div>
-              
+
               <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
                 <button
                   type="button"
@@ -371,14 +356,14 @@ const OrdersKanban: React.FC = () => {
           </div>
         </div>
       )}
-      
+
       {/* Order Details Modal */}
       {orderModalOpen && selectedOrder && (
         <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 overflow-hidden">
             <div className="px-4 py-5 sm:px-6 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-lg font-medium text-gray-900">Order Details</h3>
-              <button 
+              <button
                 onClick={() => setOrderModalOpen(false)}
                 className="text-gray-400 hover:text-gray-500"
               >
@@ -398,7 +383,7 @@ const OrdersKanban: React.FC = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="mb-6">
                 <h4 className="text-sm font-medium text-gray-900 mb-2">Customer Information</h4>
                 <div className="bg-gray-50 p-3 rounded-md">
@@ -427,7 +412,7 @@ const OrdersKanban: React.FC = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Order Items */}
               <div className="mb-6">
                 <h4 className="text-sm font-medium text-gray-900 mb-2">Order Items</h4>
@@ -452,7 +437,7 @@ const OrdersKanban: React.FC = () => {
                   ) : (
                     <p className="text-sm text-gray-500">No items found for this order.</p>
                   )}
-                  
+
                   <div className="mt-3 pt-3 border-t border-gray-200">
                     <div className="flex justify-between items-center">
                       <p className="text-sm font-medium">Total</p>
@@ -461,18 +446,18 @@ const OrdersKanban: React.FC = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Status and Payment */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div>
                   <h4 className="text-sm font-medium text-gray-900 mb-2">Current Status</h4>
-                  <div 
+                  <div
                     className="p-3 rounded-md flex items-center justify-center"
-                    style={{ 
+                    style={{
                       backgroundColor: `${selectedOrder.status?.color}20`,
                     }}
                   >
-                    <span 
+                    <span
                       className="text-sm font-medium"
                       style={{ color: selectedOrder.status?.color }}
                     >
@@ -480,7 +465,7 @@ const OrdersKanban: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                
+
                 <div>
                   <h4 className="text-sm font-medium text-gray-900 mb-2">Payment Status</h4>
                   <div className="p-3 rounded-md bg-gray-50">
@@ -490,7 +475,7 @@ const OrdersKanban: React.FC = () => {
                           <DollarSign className="h-4 w-4 text-gray-400 mr-2" />
                           <span className="text-sm">{selectedOrder.payment[0].is_received ? 'Payment Received' : 'Payment Pending'}</span>
                         </div>
-                        
+
                         {!selectedOrder.payment[0].is_received && (
                           <button
                             onClick={() => handlePaymentStatusChange(selectedOrder.id, true)}
@@ -516,7 +501,7 @@ const OrdersKanban: React.FC = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="mt-5 sm:mt-4 flex justify-end">
                 <button
                   type="button"
