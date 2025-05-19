@@ -34,9 +34,9 @@ const AdminLayout: React.FC = () => {
       {/* Mobile header */}
       <header className="bg-white shadow-sm md:hidden sticky top-0 z-10">
         <div className="px-4 py-3 flex items-center justify-between">
-          <Link to="/admin" className="flex items-center">
+          <Link to="/" className="flex items-center">
             <Utensils className="h-7 w-7 text-orange-500" />
-            <span className="ml-2 text-lg font-bold text-gray-900">FoodCall Admin</span>
+            <span className="ml-2 text-lg font-bold text-gray-900">FoodCall</span>
           </Link>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
