@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Session, User } from '@supabase/supabase-js';
 import { showNotification } from '../lib/utils';
+import toast from 'react-hot-toast';
 
 interface AuthContextType {
   session: Session | null;
@@ -71,7 +72,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           // console.log('Realtime payload:', payload);
 
           if (payload.eventType === 'INSERT') {
-            console.log('New record:', payload.new);
+            toast.success("New order from "+ payload.new?.customer_name)
             showNotification("Order Placed", {
               body: `A new order has been received from ${payload.new?.customer_name}!`,
               icon: "/foodcall.png",
