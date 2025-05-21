@@ -16,7 +16,9 @@ const FoodItemForm: React.FC = () => {
   
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [originalPrice, setOriginalPrice] = useState('');
   const [price, setPrice] = useState('');
+  const [discount, setDiscount] = useState('');
   const [restaurantId, setRestaurantId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [isAvailable, setIsAvailable] = useState(true);
@@ -38,7 +40,9 @@ const FoodItemForm: React.FC = () => {
           if (foodItem) {
             setName(foodItem.name);
             setDescription(foodItem.description || '');
+            setOriginalPrice((foodItem.price + foodItem.price * (foodItem.discount/100)).toString());
             setPrice(foodItem.price.toString());
+            setDiscount(foodItem.discount.toString());
             setRestaurantId(foodItem.restaurant_id);
             setCategoryId(foodItem.category_id);
             setIsAvailable(foodItem.is_available);
@@ -97,6 +101,7 @@ const FoodItemForm: React.FC = () => {
         name,
         description: description || null,
         price: parseFloat(price),
+        discount: parseFloat(discount),
         restaurant_id: restaurantId,
         category_id: categoryId,
         is_available: isAvailable,
@@ -180,10 +185,49 @@ const FoodItemForm: React.FC = () => {
             {/* Price */}
             <div className="sm:col-span-2">
               <label htmlFor="price" className="block text-sm font-medium text-gray-700">
-                Price (৳) <span className="text-red-500">*</span>
+                Main Price (৳) <span className="text-red-500">*</span>
               </label>
               <div className="mt-1">
                 <input
+                  type="number"
+                  id="price"
+                  value={originalPrice}
+                  onChange={(e) => {setOriginalPrice(e.target.value?e.target.value:'0'); setPrice((parseFloat(e.target.value?e.target.value:'0') - (parseFloat(e.target.value?e.target.value:'0') * (parseFloat(discount) / 100))).toFixed(2))}}
+                  step="0.01"
+                  min="0"
+                  className="shadow-sm focus:ring-orange-500 focus:border-orange-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  required
+                />
+              </div>
+            </div>
+            
+            {/* Price */}
+            <div className="sm:col-span-2">
+              <label htmlFor="discount" className="block text-sm font-medium text-gray-700">
+                Discount (৳) <span className="text-red-500"></span>
+              </label>
+              <div className="mt-1">
+                <input
+                  type="number"
+                  id="discount"
+                  value={discount}
+                  onChange={(e) => {setDiscount(e.target.value ? e.target.value : '0'); setPrice((parseFloat(originalPrice) - (parseFloat(originalPrice) * (parseFloat(e.target.value ? e.target.value : '0') / 100))).toFixed(2))}}
+                  step="0.01"
+                  min="0"
+                  className="shadow-sm focus:ring-orange-500 focus:border-orange-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  required
+                />
+              </div>
+            </div>
+            
+            {/* Price */}
+            <div className="sm:col-span-2">
+              <label htmlFor="price" className="block text-sm font-medium text-gray-700">
+                Final Price (৳) <span className="text-red-500"></span>
+              </label>
+              <div className="mt-1">
+                <input
+                  disabled={true}
                   type="number"
                   id="price"
                   value={price}

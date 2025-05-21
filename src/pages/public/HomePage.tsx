@@ -486,9 +486,24 @@ const HomePage: React.FC = () => {
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                      ৳{item.price.toFixed(2)}
-                    </span>
+
+                    <div className="text-right">
+                      {item.discount > 0 ? (
+                        <>
+                          <div className="items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-green-800">
+                            {item.discount} % OFF
+                          </div>
+                          <span className=" inline-flex text-xs text-gray-400 line-through">৳{(item.price / (1 - item.discount / 100)).toFixed(2)}</span>
+                          <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                            ৳{item.price.toFixed(2)}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                          ৳{item.price.toFixed(2)}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {item.description && (
@@ -519,8 +534,14 @@ const HomePage: React.FC = () => {
                     {item.is_available ? 'Add to Cart' : 'Unavailable for Now'}
                   </button>
 
+                  {item.discount > 0 && (
+                    <div className="absolute top-2 left-2 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded-full shadow-sm">
+                      {item.discount}% OFF
+                    </div>
+                  )}
                 </div>
               </div>
+
             ))}
           </div>
 
