@@ -75,6 +75,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             showNotification("Order Placed", {
               body: `A new order has been received from ${payload.new?.customer_name}!`,
               icon: "/foodcall.png",
+              onClickUrl: "/admin/orders"
             });
 
             // } else if (payload.eventType === 'UPDATE') {

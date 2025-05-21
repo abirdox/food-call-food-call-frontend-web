@@ -1,12 +1,19 @@
 export function showNotification(
   title: string,
-  options: NotificationOptions = {}
+  options: NotificationOptions & { onClickUrl?: string } = {}
 ): void {
   if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification(title, {
+    const notification = new Notification(title, {
       body: options.body || '',
       icon: options.icon || '/icon.png',
       ...options,
     });
+
+    // Optional redirect on click
+    if (options.onClickUrl) {
+      notification.onclick = () => {
+        window.open(options.onClickUrl, '_blank');
+      };
+    }
   }
 }
