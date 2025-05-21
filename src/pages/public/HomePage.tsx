@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, ChevronDown, ShoppingCart, Plus, Minus, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { Search, Filter, ChevronDown, ShoppingCart, Plus, Minus, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Ban } from 'lucide-react';
 import { useFoodItems, FoodItem } from '../../hooks/useFoodItems';
 import { useRestaurants } from '../../hooks/useRestaurants';
 import { useCategories } from '../../hooks/useCategories';
@@ -505,12 +505,20 @@ const HomePage: React.FC = () => {
                   </div>
 
                   <button
-                    onClick={() => handleAddToCart(item)}
-                    className="mt-4 w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                    onClick={() => item.is_available && handleAddToCart(item)}
+                    disabled={!item.is_available}
+                    className={`mt-4 w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium 
+                    ${item.is_available ? 'text-white bg-orange-600 hover:bg-orange-700 focus:ring-orange-500' : 'text-gray-400 bg-gray-200 cursor-not-allowed'} 
+                    focus:outline-none focus:ring-2 focus:ring-offset-2`}
                   >
-                    <ShoppingCart className="h-4 w-4 mr-2" />
-                    Add to Cart
+                    {item.is_available ? (
+                      <ShoppingCart className="h-4 w-4 mr-2" />
+                    ) : (
+                      <Ban className="h-4 w-4 mr-2" />
+                    )}
+                    {item.is_available ? 'Add to Cart' : 'Unavailable for Now'}
                   </button>
+
                 </div>
               </div>
             ))}
@@ -568,8 +576,8 @@ const HomePage: React.FC = () => {
                         key={i + 1}
                         onClick={() => handlePageChange(i + 1)}
                         className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${pagination.currentPage === i + 1
-                            ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
-                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                          ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                          : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                           }`}
                       >
                         {i + 1}
