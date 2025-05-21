@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Session, User } from '@supabase/supabase-js';
+import { showNotification } from '../lib/utils';
 
 interface AuthContextType {
   session: Session | null;
@@ -50,6 +51,48 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       subscription.unsubscribe();
     };
   }, []);
+
+
+  useEffect(() => {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(permission => {
+        console.log('Notification permission:', permission);
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const channel = user && supabase
+      .channel('realtime:order')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        (payload) => {
+          // console.log('Realtime payload:', payload);
+
+          if (payload.eventType === 'INSERT') {
+            console.log('New record:', payload.new);
+            showNotification("Order Placed", {
+              body: `A new order has been received from ${payload.new?.customer_name}!`,
+              icon: "/foodcall.png",
+              onClickUrl: "/admin/orders"
+            });
+
+            // } else if (payload.eventType === 'UPDATE') {
+            //   console.log('Updated record:', payload.new);
+            // } else if (payload.eventType === 'DELETE') {
+            //   console.log('Deleted record:', payload.old);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      channel && supabase.removeChannel(channel);
+    };
+  }, [user]);
+
+
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
