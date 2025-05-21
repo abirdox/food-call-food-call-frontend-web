@@ -142,9 +142,9 @@ To export the **full SQL schema and data** of a **Supabase project**, you can us
 4. **Export the full SQL (schema + data):**
 
    ```bash
-   supabase db dump --data-only     # For data only
-   supabase db dump --schema-only   # For schema only
-   supabase db dump                 # For both schema + data
+   supabase db dump --data-only       # For data only
+   supabase db dump --schema-only     # For schema only
+   supabase db dump > schema-data.sql # For both schema + data
    ```
 
    This will create a `dump.sql` file.
