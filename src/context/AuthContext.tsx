@@ -55,12 +55,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
 
   useEffect(() => {
-    if ('Notification' in window) {
+    if (user && 'Notification' in window) {
       Notification.requestPermission().then(permission => {
         console.log('Notification permission:', permission);
       });
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const channel = user && supabase
