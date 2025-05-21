@@ -7,6 +7,7 @@ export interface FoodItem {
   name: string;
   description: string | null;
   price: number;
+  discount: number;
   image_url: string | null;
   restaurant_id: string;
   category_id: string;
